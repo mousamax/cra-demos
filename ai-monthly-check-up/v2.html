@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · monthly check-up</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=448c4087">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=4527dd3d"></script>
+  <script>
+  (function () {
+    function overview(d, S) {
+      d.title(S.overTitle, S.overSub);
+      return d.rows(S.products);
+    }
+
+    async function month(d, S) {
+      var L = d.L;
+      // 1. The 1st of the month: nobody starts it. CoRA goes through every product and every source.
+      await d.popup('blue', '⚑', S.popup[0], S.popup[1]);
+      d.step(0);
+      var th = d.think();
+      d.title(S.title, S.sub);
+      await d.work(S.work, 1000);
+      th.done();
+      await d.wait(1200);
+
+      // 2. The result per product: most things need nobody; one draft, one question.
+      await d.clear();
+      await overview(d, S);
+      await d.wait(2200);
+
+      // 3. One short e-mail to Markus. He approves the draft and answers the one question, right in the e-mail.
+      d.step(1);
+      var m = await d.mail(S.mail);
+      await m.pick(0, 0, S.mailDone[0]);
+      await m.pick(1, 0, S.mailDone[1]);
+      await d.wait(1200);
+      await m.close();
+
+      // 4. The proof: every month is on file, with who approved what. That is what an auditor or a big customer asks for.
+      await d.clear();
+      d.step(2);
+      d.title(S.histTitle, S.histSub);
+      await d.timeline(S.history);
+      await d.wait(1200);
+      d.order(S.proof);
+      await d.wait(3600);
+    }
+
+    CrisDemo.page({
+      product: { name: 'Valtrup', icon: CrisDemo.icons.building },
+      cases: ['month'],
+      dots: { month: 'live' },
+      text: {
+        en: { crumb2: 'Monthly check-up', h1a: 'Your assessment was right the day you signed it.', h1b: 'CoRA checks it every month.',
+              lead: 'Once a month CoRA checks every product for what changed: parts, supplier advisories, tickets and documents. You get one short e-mail, or a Teams message, with drafts to approve. Every check stays on file.',
+              promises: ['Checks every month', 'One short message', 'Proof you kept it current'], product: 'Every product on the market',
+              fine2: 'Sample company and data. The CRA asks to keep the risk assessment updated during the support period; it prescribes no rhythm and no tool.',
+              cases: { month: { label: 'December check-up', badge: 'On the market · 3 products', idle: 'Next check-up: 1 December, 07:00' } } },
+        de: { crumb2: 'Monatlicher Check-up', h1a: 'Eure Bewertung stimmte am Tag der Unterschrift.', h1b: 'CoRA prüft sie monatlich.',
+              lead: 'Einmal im Monat prüft CoRA jedes Produkt auf Änderungen: Teile, Lieferantenwarnungen, Tickets und Dokumente. Ihr bekommt eine kurze E-Mail oder eine Teams-Nachricht mit Entwürfen zur Freigabe. Jede Prüfung wird abgelegt.',
+              promises: ['Prüft jeden Monat', 'Eine kurze Nachricht', 'Nachweis der Aktualität'], product: 'Jedes Produkt am Markt',
+              fine2: 'Beispielfirma und Beispieldaten. Der CRA verlangt, die Risikobewertung während des Unterstützungszeitraums aktuell zu halten; Rhythmus und Werkzeug schreibt er nicht vor.',
+              cases: { month: { label: 'Check-up Dezember', badge: 'Am Markt · 3 Produkte', idle: 'Nächster Check-up: 1. Dezember, 07:00' } } }
+      },
+      data: {
+        en: { month: {
+          popup: ['Monthly check-up · December', 'Started on schedule · all products'],
+          title: 'Monthly check-up · December 2026', sub: '3 products, compared with November',
+          work: ['Parts and software of every product (SBOM)', 'Supplier advisories and vulnerability databases', 'Service tickets and changed documents', 'New CRA guidance and standards'],
+          overTitle: 'What changed since November', overSub: '3 products · 41 checks',
+          products: [['VX-300 compact PLC', '1 question for you', 'amber'], ['VX-500 modular PLC', '1 update drafted', 'green'], ['VG-20 remote gateway', 'No change', 'grey'], ['Every product you add', 'Checked the same way', 'grey']],
+          mail: { folder: 'Inbox', to: 'Markus K.', when: '1 Dec, 07:00', subject: 'December check-up: 2 changes, 1 needs you',
+            items: [
+              { label: 'VX-500 modular PLC', tag: 'Draft ready', tone: 'green', text: 'Encryption library updated to 3.4.3, a known flaw fixed. Risk unchanged; SBOM and assessment updated as a draft.', btns: ['Approve draft', 'Open'] },
+              { label: 'VX-300 compact PLC', tag: 'Needs you', tone: 'amber', text: '3 service tickets: customers reached controllers from the internet without VPN. Your assessment says VPN only. What applies?', btns: ['VPN only, warn customers', 'Allow it, re-assess'] },
+              { label: 'VG-20 remote gateway', tag: 'No change', tone: 'grey' }
+            ],
+            footer: 'Prefer Teams or Slack? The same message can go there.' },
+          mailDone: ['Approved ✓', 'Saved ✓'],
+          histTitle: 'VX-300 · risk assessment history', histSub: 'Every check-up on file, with who decided',
+          history: [['v4.1', 'Sep 2026', 'Check-up: no change'], ['v4.2', 'Oct 2026', 'Release 4.2 · signed by Markus K.'], ['v4.2', 'Nov 2026', 'Check-up: no change'],
+                    ['v4.2.1', 'Dec 2026', 'Remote access stays VPN only, warning for customers · Markus K.', true]],
+          proof: { title: 'Proof for your file', id: 'Valtrup · 2026', rows: [['Monthly check-ups', '12 of 12'], ['Changes approved', '7'], ['Open', '0']], note: 'Export for an auditor or a customer, any time' }
+        } },
+        de: { month: {
+          popup: ['Monatlicher Check-up · Dezember', 'Planmäßig gestartet · alle Produkte'],
+          title: 'Monatlicher Check-up · Dezember 2026', sub: '3 Produkte, verglichen mit November',
+          work: ['Teile und Software jedes Produkts (SBOM)', 'Lieferantenwarnungen und Schwachstellen-Datenbanken', 'Service-Tickets und geänderte Dokumente', 'Neue CRA-Leitlinien und Normen'],
+          overTitle: 'Was sich seit November geändert hat', overSub: '3 Produkte · 41 Prüfungen',
+          products: [['VX-300 Kompakt-SPS', '1 Frage an dich', 'amber'], ['VX-500 Modular-SPS', '1 Update entworfen', 'green'], ['VG-20 Fernwartungs-Gateway', 'Keine Änderung', 'grey'], ['Jedes weitere Produkt', 'Wird genauso geprüft', 'grey']],
+          mail: { folder: 'Posteingang', to: 'Markus K.', when: '1. Dez., 07:00', subject: 'Check-up Dezember: 2 Änderungen, 1 braucht dich',
+            items: [
+              { label: 'VX-500 Modular-SPS', tag: 'Entwurf fertig', tone: 'green', text: 'Krypto-Bibliothek auf 3.4.3 aktualisiert, eine bekannte Lücke behoben. Risiko unverändert; SBOM und Bewertung als Entwurf aktualisiert.', btns: ['Entwurf freigeben', 'Öffnen'] },
+              { label: 'VX-300 Kompakt-SPS', tag: 'Braucht dich', tone: 'amber', text: '3 Service-Tickets: Kunden haben Steuerungen ohne VPN aus dem Internet erreicht. Laut Bewertung nur per VPN. Was gilt?', btns: ['Nur VPN, Kunden warnen', 'Erlauben, neu bewerten'] },
+              { label: 'VG-20 Fernwartungs-Gateway', tag: 'Keine Änderung', tone: 'grey' }
+            ],
+            footer: 'Lieber in Teams oder Slack? Dieselbe Nachricht kann dorthin.' },
+          mailDone: ['Freigegeben ✓', 'Gespeichert ✓'],
+          histTitle: 'VX-300 · Verlauf der Risikobewertung', histSub: 'Jeder Check-up abgelegt, mit Entscheider',
+          history: [['v4.1', 'Sep. 2026', 'Check-up: keine Änderung'], ['v4.2', 'Okt. 2026', 'Release 4.2 · unterschrieben von Markus K.'], ['v4.2', 'Nov. 2026', 'Check-up: keine Änderung'],
+                    ['v4.2.1', 'Dez. 2026', 'Fernzugriff bleibt nur per VPN, Warnung an Kunden · Markus K.', true]],
+          proof: { title: 'Nachweis für eure Unterlagen', id: 'Valtrup · 2026', rows: [['Monatliche Check-ups', '12 von 12'], ['Änderungen freigegeben', '7'], ['Offen', '0']], note: 'Jederzeit für Auditor oder Kunden exportieren' }
+        } }
+      },
+      // Cover picture: the one short e-mail in front of CoRA's overview.
+      poster: async function (d, S) {
+        await overview(d, S);
+        await d.mail(S.mail);
+      },
+      play: { month: month }
+    });
+  })();
+  </script>
+</body>
+</html>

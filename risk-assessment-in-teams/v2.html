@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · in Teams</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=448c4087">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=4527dd3d"></script>
+  <script>
+  (function () {
+    async function field(d, S) {
+      var L = d.L;
+      // 1. A supplier alert starts it; CoRA checks what it can find by itself.
+      await d.popup('amber', '!', S.popup[0], S.popup[1]);
+      d.step(0);
+      var th = d.think();
+      d.title(S.title, S.sub);
+      var c = d.checklist(S.rows.map(function (r) { return r[0]; }));
+      for (var i = 0; i < S.ask; i++) { c.spin(i); await d.wait(700); c.ok(i, S.rows[i][1]); }
+      c.ask(S.ask, CrisDemo.icons.teams + L.asking);
+      await d.wait(1500);
+
+      // 2. The one thing no file says: it asks Markus in Teams and says why.
+      d.step(1);
+      var who = { person: 'Markus K.', initials: 'MK', color: '#5b5fc7', chatWith: L.chatWith, placeholder: L.typeHere };
+      var t = await d.teams(who);
+      await t.say(S.context);
+      var b = await t.say(S.why, S.q, S.acts);
+      await t.pick(b, 0);
+      await t.type(S.answer);
+      await t.say(S.thanks);
+      await t.close();
+      c.ok(S.ask, S.rows[S.ask][1]); th.done();
+      await d.wait(1200);
+
+      // 3. Back in CoRA: the analysis and what to do now.
+      await d.clear();
+      d.step(2);
+      var th2 = d.think();
+      d.title(L.analysis, S.title);
+      await d.score({ k: L.score, from: S.from, to: S.to, level: S.level, tone: 'bad', was: S.was });
+      d.add(d.h('div', 'note-line in', S.why2));
+      await d.wait(2200);
+      d.add(d.h('div', 'sub-h in', L.next));
+      await d.rows(S.recs);
+      th2.done();
+      await d.wait(2000);
+
+      // 4. Markus approves the proposal in Teams; saved.
+      d.step(3);
+      t = await d.teams(who);
+      var a = await t.say(S.proposal, L.approveQ, [L.approve, L.escalate, L.open]);
+      await t.pick(a, 0, L.approved);
+      await d.wait(700);
+      await t.close();
+      d.saved(L.file);
+      await d.wait(2800);
+    }
+
+    CrisDemo.page({
+      product: { name: 'VX-300', icon: CrisDemo.icons.plc },
+      cases: ['field'],
+      clickDemo: null,
+      text: {
+        en: { crumb2: 'CoRA in Teams', h1a: 'The risk assessment', h1b: 'comes to you.',
+              lead: 'CoRA updates your CRA risk assessment by itself on every supplier alert. In Teams it only asks what a person knows, then tells you what to do.',
+              promises: ['Starts by itself', 'Asks only what you know', 'Tells you what to do', 'Ends with your sign-off'], product: 'Compact PLC with Ethernet',
+              fine2: 'Sample company and data. Example method: likelihood × impact, 1 to 5 each; the CRA prescribes no method. Not connected to Teams.',
+              cases: { field: { label: 'In the field', badge: 'Live · 12,000 in the field', idle: '12,000 in the field · assessed in October' } },
+              asking: 'Asking Markus K. in Teams', chatWith: 'Chat with Markus K. · product manager', typeHere: 'Type a message',
+              analysis: 'Analysis', score: 'Risk score', next: 'Proposed next steps',
+              approveQ: 'Do you approve?', approve: 'Approve', escalate: 'Escalate', open: 'Open', approved: 'Approved ✓',
+              file: 'Approved by Markus K. · saved to the technical file, with his answer as the reason' },
+        de: { crumb2: 'CoRA in Teams', h1a: 'Die Risikoanalyse', h1b: 'kommt zu dir.',
+              lead: 'CoRA aktualisiert deine CRA-Risikoanalyse bei jeder Lieferantenmeldung selbst. In Teams fragt CoRA nur, was ein Mensch weiß, und sagt dir dann, was zu tun ist.',
+              promises: ['Startet von selbst', 'Fragt nur, was ihr wisst', 'Sagt, was zu tun ist', 'Endet mit eurer Freigabe'], product: 'Kompakt-SPS mit Ethernet',
+              fine2: 'Beispielfirma und Beispieldaten. Beispielmethode: Wahrscheinlichkeit × Auswirkung, je 1 bis 5; der CRA schreibt keine Methode vor. Nicht mit Teams verbunden.',
+              cases: { field: { label: 'Im Feld', badge: 'Im Feld · 12.000 Steuerungen', idle: '12.000 im Feld · zuletzt bewertet im Oktober' } },
+              asking: 'Fragt Markus K. in Teams', chatWith: 'Chat mit Markus K. · Produktmanager', typeHere: 'Nachricht eingeben',
+              analysis: 'Analyse', score: 'Risiko-Score', next: 'Vorgeschlagene nächste Schritte',
+              approveQ: 'Gibst du das frei?', approve: 'Freigeben', escalate: 'Eskalieren', open: 'Öffnen', approved: 'Freigegeben ✓',
+              file: 'Freigegeben von Markus K. · in der technischen Doku gespeichert, mit seiner Antwort als Begründung' }
+      },
+      data: {
+        en: { field: {
+          popup: ['Supplier alert ET-2026-12', 'Ethernet stack in VX-300 firmware 4.1'],
+          title: 'Re-assessment · alert ET-2026-12', sub: 'VX-300 · 12,000 in the field',
+          rows: [['Supplier alert', 'Ethernet stack'], ['Matched to SBOM', '12,000 controllers · fw 4.1'], ['Actively exploited?', 'No · no 24 h report'], ['How customers connect', 'VPN · 2 key accounts flat']], ask: 3,
+          context: 'Our supplier reported a flaw in the Ethernet stack. It is in all 12,000 VX-300 in the field. Someone who reaches a controller over the network could stop it.',
+          why: 'How serious this is depends on how your customers reach the controllers, and that is in no file I can read.',
+          q: 'Do customers reach the controllers from outside the plant, for example for remote maintenance?', acts: ['Yes, via VPN', 'No, local only', "Don't know"],
+          answer: 'About 1 in 10, always via VPN. But two key accounts still run flat networks with the office IT.',
+          thanks: 'Perfect, thanks. I will update the assessment and come back with a proposal.',
+          from: [2, 4], to: [4, 4], level: 'High', was: 'Last assessment: 8 (medium)',
+          why2: 'VPN keeps most customers safe. At the two key accounts with flat networks, anyone in the office IT could stop production.',
+          recs: [['Ship the supplier fix in update 4.1.3', 'Recommended', 'green'], ['Warn the 2 key accounts with flat networks', 'Recommended', 'green'],
+                 ['Escalate to management', 'Only if not fixed in 30 days', 'amber'], ['24 h report to the authorities', 'Not needed · not exploited', 'grey']],
+          proposal: 'Analysis done: score 8 → 16, high, because of the two flat networks. Proposal: fix in update 4.1.3 and warn the two key accounts now. No 24 h report needed.'
+        } },
+        de: { field: {
+          popup: ['Lieferantenmeldung ET-2026-12', 'Ethernet-Stack in VX-300 Firmware 4.1'],
+          title: 'Neubewertung · Meldung ET-2026-12', sub: 'VX-300 · 12.000 im Feld',
+          rows: [['Lieferantenmeldung', 'Ethernet-Stack'], ['Mit SBOM abgeglichen', '12.000 Steuerungen · FW 4.1'], ['Aktiv ausgenutzt?', 'Nein · keine 24-h-Meldung'], ['Wie Kunden verbinden', 'VPN · 2 Schlüsselkunden flach']], ask: 3,
+          context: 'Unser Lieferant meldet eine Schwachstelle im Ethernet-Stack. Sie steckt in allen 12.000 VX-300 im Feld. Wer eine Steuerung übers Netz erreicht, könnte sie stoppen.',
+          why: 'Wie ernst das ist, hängt davon ab, wie eure Kunden auf die Steuerungen zugreifen. Das steht in keiner Datei, die ich lesen kann.',
+          q: 'Greifen Kunden von außerhalb der Anlage zu, zum Beispiel für Fernwartung?', acts: ['Ja, per VPN', 'Nein, nur lokal', 'Weiß nicht'],
+          answer: 'Etwa jeder Zehnte, immer per VPN. Aber zwei Schlüsselkunden haben noch flache Netze mit der Büro-IT.',
+          thanks: 'Perfekt, danke. Ich aktualisiere die Bewertung und melde mich mit einem Vorschlag.',
+          from: [2, 4], to: [4, 4], level: 'Hoch', was: 'Letzte Bewertung: 8 (mittel)',
+          why2: 'VPN schützt die meisten Kunden. Bei den zwei Schlüsselkunden mit flachem Netz könnte jeder in der Büro-IT die Produktion stoppen.',
+          recs: [['Lieferanten-Fix in Update 4.1.3 ausliefern', 'Empfohlen', 'green'], ['Die 2 Schlüsselkunden mit flachem Netz warnen', 'Empfohlen', 'green'],
+                 ['An die Geschäftsführung eskalieren', 'Nur wenn in 30 Tagen nicht behoben', 'amber'], ['24-h-Meldung an die Behörden', 'Nicht nötig · nicht ausgenutzt', 'grey']],
+          proposal: 'Analyse fertig: Score 8 → 16, hoch, wegen der zwei flachen Netze. Vorschlag: in Update 4.1.3 fixen und die zwei Schlüsselkunden jetzt warnen. Keine 24-h-Meldung nötig.'
+        } }
+      },
+      // Cover picture: the checklist stopped at the one question, Teams in front with the question.
+      poster: async function (d, S) {
+        var L = d.L;
+        d.title(S.title, S.sub);
+        var c = d.checklist(S.rows.map(function (r) { return r[0]; }));
+        for (var i = 0; i < S.ask; i++) c.ok(i, S.rows[i][1]);
+        c.ask(S.ask, CrisDemo.icons.teams + L.asking);
+        var t = await d.teams({ person: 'Markus K.', initials: 'MK', color: '#5b5fc7', chatWith: L.chatWith, placeholder: L.typeHere });
+        await t.say(S.why, S.q, S.acts);
+      },
+      play: { field: field }
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · swarm</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=448c4087">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=4527dd3d"></script>
+  <script>
+  (function () {
+    var CODE = 0, SHEET = 1, SBOM = 2, VULN = 3, SUPPLIER = 4, PEOPLE = 5;
+
+    function tree(d, S) {
+      return { center: d.L.orchestrator, agents: S.agents, trigger: S.trigger, output: { title: S.outTitle, rows: S.outRows } };
+    }
+
+    async function dev(d, S) {
+      var L = d.L;
+      // 1. A new variant starts it; the orchestrator splits the work into questions for its specialists.
+      await d.clear();
+      d.step(0);
+      d.title(S.title, S.sub);
+      var sw = await d.swarm(tree(d, S));
+      await sw.trigger();
+      for (var i = 0; i < PEOPLE; i++) { sw.send(i, S.agents[i].q); await d.wait(450); }
+      await d.wait(1400);
+
+      // 2. Answers come back. The supplier fact is in no document: the agent emails the supplier.
+      //    Code and datasheet disagree on the debug console; the firmware lead confirms it is open.
+      d.step(1);
+      sw.reply(SBOM, S.agents[SBOM].a); await d.wait(900);
+      sw.reply(VULN, S.agents[VULN].a); await d.wait(900);
+      await sw.mail(SUPPLIER, S.mail);
+      sw.reply(SUPPLIER, S.agents[SUPPLIER].a); await d.wait(900);
+      sw.reply(SHEET, S.agents[SHEET].a); await d.wait(900);
+      sw.reply(CODE, S.agents[CODE].a); await d.wait(700);
+      sw.conflict(CODE, SHEET, L.conflict);
+      await d.wait(2200);
+      sw.send(PEOPLE, S.agents[PEOPLE].q);
+      await d.wait(900);
+      var t = await d.teams({ person: 'Markus K.', initials: 'MK', color: '#5b5fc7', chatWith: L.chatWith, placeholder: L.typeHere });
+      await t.say(S.ask, S.askQ);
+      await t.type(S.answer);
+      await t.say(S.thanks);
+      await t.close();
+      sw.reply(PEOPLE, S.agents[PEOPLE].a);
+      sw.resolve(CODE, SHEET, L.confirmed, 'red');
+      await d.wait(2400);
+
+      // 3. The result goes out to the right: the risk list gets the new risk and a summary. Then the risk overview with the next step.
+      d.step(2);
+      await sw.output(S.newRow, S.summary);
+      await d.wait(2600);
+      await d.clear();
+      d.title(L.overview, S.family);
+      await d.risks({ rows: S.risks, add: S.newRisk, summary: S.summary });
+      var btns = d.decision(S.next, [L.details, L.fix]);
+      await d.wait(900);
+      d.as('Markus K.', '#5b5fc7');
+      await d.hover(btns[1]);
+      await d.wait(2600);
+      d.hidePointer();
+    }
+
+    CrisDemo.page({
+      product: { name: 'VX-300 W', icon: CrisDemo.icons.plc },
+      cases: ['dev'],
+      clickDemo: null,
+      text: {
+        en: { crumb2: 'Swarm of small agents', h1a: 'The facts sit in many heads.', h1b: 'CoRA asks them all.',
+              lead: 'Many small agents each answer one narrow question, from a datasheet, the code or a colleague. CoRA coordinates them and puts the risk assessment together.',
+              promises: ['Splits the work into questions', 'Asks the right person or source', 'Assembles one assessment'], product: 'New variant with a radio module',
+              cases: { dev: { label: 'In development', badge: 'In development · first assessment', idle: 'New variant · no risk assessment yet' } },
+              orchestrator: 'orchestrator', conflict: 'Code and datasheet disagree: debug console', confirmed: 'Confirmed by Markus K.: port 2323 must be closed',
+              chatWith: 'Chat with Markus K. · product manager', typeHere: 'Type a message',
+              draft: 'Draft risk assessment', overview: 'Risk overview', details: 'Details', fix: 'Fix' },
+        de: { crumb2: 'Schwarm kleiner Agenten', h1a: 'Das Wissen steckt in vielen Köpfen.', h1b: 'CoRA fragt sie alle.',
+              lead: 'Viele kleine Agenten beantworten je eine enge Frage, aus Datenblatt, Code oder von Kollegen. CoRA koordiniert sie und setzt die Risikoanalyse zusammen.',
+              promises: ['Zerlegt die Arbeit in Fragen', 'Fragt die richtige Person oder Quelle', 'Setzt eine Bewertung zusammen'], product: 'Neue Variante mit Funkmodul',
+              cases: { dev: { label: 'In Entwicklung', badge: 'In Entwicklung · erste Bewertung', idle: 'Neue Variante · noch keine Risikoanalyse' } },
+              orchestrator: 'Orchestrator', conflict: 'Code und Datenblatt widersprechen sich: Debug-Konsole', confirmed: 'Bestätigt von Markus K.: Port 2323 muss zu',
+              chatWith: 'Chat mit Markus K. · Produktmanager', typeHere: 'Nachricht eingeben',
+              draft: 'Entwurf der Risikoanalyse', overview: 'Risikoübersicht', details: 'Details', fix: 'Fixen' }
+      },
+      data: {
+        en: { dev: {
+          popup: ['New variant VX-300 W created', 'The first risk assessment starts by itself'],
+          title: 'Risk assessment · VX-300 W', sub: 'New variant with a radio module', family: 'VX-300 family',
+          trigger: { icon: '⚑', title: 'New variant VX-300 W', sub: 'Needs a risk assessment' },
+          outTitle: 'Risk list · VX-300 family', outRows: [['Remote stop (ET-2026-12)', 16, 'bad'], ['Web server library', 8, 'warn'], ['Radio access', 4, 'ok']],
+          newRow: ['Debug console open', 20, 'bad', 'New'], summary: '6 agents · 1 email to the supplier · 1 question to Markus K. · 1 new high risk',
+          agents: [
+            { icon: '&lt;/&gt;', label: 'Code agent', q: 'Which interfaces are open in the code?', a: 'Ethernet, USB · debug port 2323 open' },
+            { icon: '▤', label: 'Datasheet agent', q: 'What does the documentation say?', a: 'Debug console off in production' },
+            { icon: '▦', label: 'SBOM agent', q: 'Which components are inside?', a: '231 components' },
+            { icon: '!', label: 'Vulnerability agent', q: 'Known vulnerabilities?', a: '2 known · 1 relevant, fixed in 4.2' },
+            { icon: CrisDemo.icons.outlook, label: 'Supplier agent', q: 'Updates for the radio module?', a: 'Updates until 2034 (by email)' },
+            { icon: CrisDemo.icons.teams, label: 'Colleague agent', idle: 'waits', q: 'Asking Markus K. in Teams', a: 'Confirmed: must be closed' }
+          ],
+          mail: { doc: 'Supplier contract: no update period', out: 'Not in the contract · emailing the supplier', to: 'Module supplier', toLine: 'To: module supplier', subject: 'How long do you ship security updates?', fromLine: 'Re: from module supplier', reply: 'Security updates until 2034' },
+          ask: 'Before the VX-300 W ships: the datasheet says the debug console is off in production builds. In the code of the new firmware it is open on port 2323, with no password.',
+          askQ: 'Which is right?',
+          answer: 'Oh, I did not know that. The datasheet should be right: port 2323 was only for our tests and must be off in the shipped firmware. That is a real problem.',
+          thanks: 'Understood. Then anyone on the plant network can log in to the controller. I am re-assessing it now and adding it as a new high risk.',
+          rows: [['Interfaces', 'Ethernet, USB, debug port 2323', 'Code'], ['Debug console', 'Open, no password', 'Code + Markus K.', 'bad'], ['Components', '231', 'SBOM'],
+                 ['Known vulnerabilities', '1 relevant · fixed in firmware 4.2', 'EU database'], ['Support period', 'Module updates until 2034', 'Supplier email']],
+          risks: [{ label: 'Remote stop over Ethernet (ET-2026-12)', score: 16, level: 'High', tone: 'bad', status: 'Fix planned · 4.1.3' },
+                  { label: 'Old web server library', score: 8, level: 'Medium', tone: 'warn', status: 'Fixed in 4.2' },
+                  { label: 'Radio access (Bluetooth)', score: 4, level: 'Low', tone: 'ok', status: 'Off by default' }],
+          newRisk: { label: 'Debug console open, no password', score: 20, level: 'High', tone: 'bad', status: 'Fix before release', newText: 'New' },
+          next: 'New high risk: close the debug console before the VX-300 W ships'
+        } },
+        de: { dev: {
+          popup: ['Neue Variante VX-300 W angelegt', 'Die erste Risikoanalyse startet von selbst'],
+          title: 'Risikoanalyse · VX-300 W', sub: 'Neue Variante mit Funkmodul', family: 'VX-300-Familie',
+          trigger: { icon: '⚑', title: 'Neue Variante VX-300 W', sub: 'Braucht eine Risikoanalyse' },
+          outTitle: 'Risikoliste · VX-300-Familie', outRows: [['Fernstopp (ET-2026-12)', 16, 'bad'], ['Webserver-Bibliothek', 8, 'warn'], ['Funkzugriff', 4, 'ok']],
+          newRow: ['Debug-Konsole offen', 20, 'bad', 'Neu'], summary: '6 Agenten · 1 E-Mail an den Lieferanten · 1 Frage an Markus K. · 1 neues hohes Risiko',
+          agents: [
+            { icon: '&lt;/&gt;', label: 'Code-Agent', q: 'Welche Schnittstellen sind im Code offen?', a: 'Ethernet, USB · Debug-Port 2323 offen' },
+            { icon: '▤', label: 'Datenblatt-Agent', q: 'Was steht in der Doku?', a: 'Debug-Konsole im Serienstand aus' },
+            { icon: '▦', label: 'SBOM-Agent', q: 'Welche Komponenten stecken drin?', a: '231 Komponenten' },
+            { icon: '!', label: 'Schwachstellen-Agent', q: 'Bekannte Schwachstellen?', a: '2 bekannt · 1 relevant, in 4.2 behoben' },
+            { icon: CrisDemo.icons.outlook, label: 'Lieferanten-Agent', q: 'Updates für das Funkmodul?', a: 'Updates bis 2034 (per E-Mail)' },
+            { icon: CrisDemo.icons.teams, label: 'Kollegen-Agent', idle: 'wartet', q: 'Fragt Markus K. in Teams', a: 'Bestätigt: muss zu' }
+          ],
+          mail: { doc: 'Liefervertrag: kein Update-Zeitraum', out: 'Nicht im Vertrag · E-Mail an den Lieferanten', to: 'Modul-Lieferant', toLine: 'An: Modul-Lieferant', subject: 'Wie lange liefert ihr Sicherheitsupdates?', fromLine: 'AW: vom Modul-Lieferanten', reply: 'Sicherheitsupdates bis 2034' },
+          ask: 'Bevor die VX-300 W ausgeliefert wird: Laut Datenblatt ist die Debug-Konsole im Serienstand aus. Im Code der neuen Firmware ist sie auf Port 2323 offen, ohne Passwort.',
+          askQ: 'Was stimmt?',
+          answer: 'Oh, das wusste ich nicht. Eigentlich sollte das Datenblatt stimmen: Port 2323 war nur für unsere Tests und muss in der ausgelieferten Firmware aus sein. Das ist ein echtes Problem.',
+          thanks: 'Verstanden. Dann kann sich jeder im Anlagennetz auf der Steuerung anmelden. Ich bewerte das jetzt neu und trage es als neues hohes Risiko ein.',
+          rows: [['Schnittstellen', 'Ethernet, USB, Debug-Port 2323', 'Code'], ['Debug-Konsole', 'Offen, ohne Passwort', 'Code + Markus K.', 'bad'], ['Komponenten', '231', 'SBOM'],
+                 ['Bekannte Schwachstellen', '1 relevant · in Firmware 4.2 behoben', 'EU-Datenbank'], ['Supportzeitraum', 'Modul-Updates bis 2034', 'E-Mail Lieferant']],
+          risks: [{ label: 'Fernstopp über Ethernet (ET-2026-12)', score: 16, level: 'Hoch', tone: 'bad', status: 'Fix geplant · 4.1.3' },
+                  { label: 'Alte Webserver-Bibliothek', score: 8, level: 'Mittel', tone: 'warn', status: 'In 4.2 behoben' },
+                  { label: 'Funkzugriff (Bluetooth)', score: 4, level: 'Niedrig', tone: 'ok', status: 'Ab Werk aus' }],
+          newRisk: { label: 'Debug-Konsole offen, ohne Passwort', score: 20, level: 'Hoch', tone: 'bad', status: 'Vor dem Release fixen', newText: 'Neu' },
+          next: 'Neues hohes Risiko: Debug-Konsole schließen, bevor die VX-300 W ausgeliefert wird'
+        } }
+      },
+      // Cover picture: the orchestrator with its specialists, answers in, code and datasheet in conflict, the colleague being asked.
+      poster: async function (d, S) {
+        d.title(S.title, S.sub);
+        var sw = await d.swarm(tree(d, S));
+        await sw.trigger();
+        [SBOM, VULN, SUPPLIER, SHEET, CODE].forEach(function (i) { sw.reply(i, S.agents[i].a); });
+        sw.conflict(CODE, SHEET, d.L.conflict);
+        sw.send(PEOPLE, S.agents[PEOPLE].q);
+      },
+      play: { dev: dev }
+    });
+  })();
+  </script>
+</body>
+</html>

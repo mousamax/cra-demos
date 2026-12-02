@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · pre-audit</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=448c4087">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=4527dd3d"></script>
+  <script>
+  (function () {
+    var RED = 0, ISO = 1, PEN = 2, RISK = 3;
+
+    function review(d, S) {
+      d.title(S.title, S.sub);
+      return d.papers(S.docs);
+    }
+
+    async function audit(d, S) {
+      var L = d.L;
+      // A date starts it; Markus drags his documents in (white window: a person acts).
+      await d.popup('blue', '⚑', S.popup[0], S.popup[1]);
+      d.step(0);
+      await d.upload(S.upload);
+      await d.clear(); d.light(false);
+
+      // 1. CoRA reads every page with the magnifier.
+      var th = d.think();
+      var p = await review(d, S);
+      await p.review(PEN, []);
+      await p.review(ISO, []);
+
+      // 2. Findings get pinned onto the pages: a missing reason, a contradiction, a missing process.
+      d.step(1);
+      await p.review(RED, [S.pins.red]);
+      await p.review(RISK, [S.pins.risk]);
+      d.lens(false); d.hidePointer();
+      d.tag(S.missing, 'red');
+      th.done();
+      await d.wait(2400);
+
+      // 3. A white window: how ready the file is, what to fix first, and the report for the auditor.
+      await d.clear();
+      d.step(2);
+      d.light(true);
+      d.title(L.fixTitle, S.sub);
+      await d.gauge(S.gauge);
+      await d.todo(S.todo);
+      var b = d.decision(S.decide, [L.expert, L.report]);
+      await d.wait(700);
+      await d.click(b[1]);
+      b[1].classList.add('done'); b[1].textContent = L.reportDone; b[0].style.opacity = '.4'; d.hidePointer();
+      await d.wait(600);
+      b[1].closest('.decide').remove();
+      d.order(S.order);
+      await d.wait(3000);
+    }
+
+    CrisDemo.page({
+      product: { name: 'VX-300 W', icon: CrisDemo.icons.plc },
+      cases: ['audit'],
+      dots: { audit: 'dev' },
+      text: {
+        en: { crumb2: 'Pre-audit of your documents', h1a: 'Is what you wrote enough?', h1b: 'Know before the audit.',
+              lead: 'Drop in the documents you already have. CoRA reads every page, marks what is weak, contradictory or missing, and tells you what to fix first.',
+              promises: ['Checks every requirement', 'Shows weak and missing points', 'Tells you what to fix first'], product: 'New variant with a radio module',
+              fine2: 'Sample company and data. A pre-check, not a certificate. The CRA asks for the contents of the technical documentation, not a fixed form.',
+              cases: { audit: { label: 'Before the audit', badge: 'Audit in 3 weeks', idle: 'Technical documentation · not checked yet' } },
+              fixTitle: 'What to fix before the audit', expert: 'Ask an expert', report: 'Report for the auditor', reportDone: 'Report created ✓' },
+        de: { crumb2: 'Vorab-Prüfung eurer Doku', h1a: 'Reicht, was ihr geschrieben habt?', h1b: 'Wissen, bevor der Prüfer kommt.',
+              lead: 'Zieht die Dokumente hinein, die ihr schon habt. CoRA liest jede Seite, markiert, was schwach, widersprüchlich oder offen ist, und sagt, was zuerst zu tun ist.',
+              promises: ['Prüft jede Anforderung', 'Zeigt Schwachstellen und Lücken', 'Sagt, was zuerst zu tun ist'], product: 'Neue Variante mit Funkmodul',
+              fine2: 'Beispielfirma und Beispieldaten. Eine Vorprüfung, kein Zertifikat. Der CRA verlangt Inhalte der technischen Dokumentation, kein festes Formular.',
+              cases: { audit: { label: 'Vor dem Audit', badge: 'Audit in 3 Wochen', idle: 'Technische Doku · noch nicht geprüft' } },
+              fixTitle: 'Was vor dem Audit zu tun ist', expert: 'Experten fragen', report: 'Bericht für den Prüfer', reportDone: 'Bericht erstellt ✓' }
+      },
+      data: {
+        en: { audit: {
+          popup: ['Audit in 3 weeks', 'Technical documentation VX-300 W'],
+          title: 'Pre-check · technical documentation', sub: 'VX-300 W · 4 documents · 142 pages',
+          upload: { title: 'Your documents', sub: 'VX-300 W · technical documentation', folder: 'Documents · VX-300 W', hint: 'Drop your documents here', done: '4 documents · 142 pages · ready to check',
+                    files: [{ name: 'RED package', type: 'pdf', pages: '38 p.' }, { name: 'ISO 27001 manual', type: 'docx', pages: '52 p.' }, { name: 'Pen test report', type: 'pdf', pages: '24 p.' }, { name: 'Risk register', type: 'xlsx', pages: '28 p.' }] },
+          docs: [{ name: 'RED package', type: 'pdf', pages: '38 p.' }, { name: 'ISO 27001 manual', type: 'docx', pages: '52 p.' }, { name: 'Pen test report', type: 'pdf', pages: '24 p.' }, { name: 'Risk register', type: 'xlsx', pages: '28 p.' }],
+          pins: { red: { line: 6, tone: 'amber', text: 'Secure boot "not applicable": no reason given (p. 14)' },
+                  risk: { line: 4, tone: 'red', text: 'Support period 10 years here, 5 years in the ISO manual' } },
+          missing: 'Missing: a process for handling reported vulnerabilities',
+          gauge: { k: 'Ready for the audit', value: 72, counts: [[9, 'covered', 'green'], [3, 'weak', 'amber'], [2, 'missing', 'red']] },
+          todo: { head: 'Fix first, ordered by effort', footer: 'After these 3: 90% ready',
+                  rows: [{ label: 'Give the reason why secure boot does not apply', tag: 'Weak', tone: 'amber', meta: '30 min · draft ready' },
+                         { label: 'Align the support period: 5 or 10 years', tag: 'Contradiction', tone: 'red', meta: '1 hour' },
+                         { label: 'Write the process for reported vulnerabilities', tag: 'Missing', tone: 'red', meta: '2 days' }] },
+          decide: 'Send the findings to the auditor, or get an expert first?',
+          order: { title: 'Report for the auditor', id: 'PDF · 14 pages', rows: [['Findings', '5, each with page reference'], ['Ready', '72% now, 90% after the top 3'], ['Note', 'Pre-check, not a certificate']], note: 'Saved to the technical file' }
+        } },
+        de: { audit: {
+          popup: ['Audit in 3 Wochen', 'Technische Doku VX-300 W'],
+          title: 'Vorprüfung · technische Doku', sub: 'VX-300 W · 4 Dokumente · 142 Seiten',
+          upload: { title: 'Eure Dokumente', sub: 'VX-300 W · technische Doku', folder: 'Dokumente · VX-300 W', hint: 'Dokumente hier ablegen', done: '4 Dokumente · 142 Seiten · bereit zur Prüfung',
+                    files: [{ name: 'RED-Paket', type: 'pdf', pages: '38 S.' }, { name: 'ISO-27001-Handbuch', type: 'docx', pages: '52 S.' }, { name: 'Pentest-Bericht', type: 'pdf', pages: '24 S.' }, { name: 'Risikoregister', type: 'xlsx', pages: '28 S.' }] },
+          docs: [{ name: 'RED-Paket', type: 'pdf', pages: '38 S.' }, { name: 'ISO-27001-Handbuch', type: 'docx', pages: '52 S.' }, { name: 'Pentest-Bericht', type: 'pdf', pages: '24 S.' }, { name: 'Risikoregister', type: 'xlsx', pages: '28 S.' }],
+          pins: { red: { line: 6, tone: 'amber', text: 'Secure Boot „nicht anwendbar“: ohne Begründung (S. 14)' },
+                  risk: { line: 4, tone: 'red', text: 'Supportzeitraum hier 10 Jahre, im ISO-Handbuch 5 Jahre' } },
+          missing: 'Fehlt: ein Prozess für gemeldete Schwachstellen',
+          gauge: { k: 'Bereit für das Audit', value: 72, counts: [[9, 'abgedeckt', 'green'], [3, 'schwach', 'amber'], [2, 'fehlen', 'red']] },
+          todo: { head: 'Zuerst erledigen, nach Aufwand sortiert', footer: 'Nach diesen 3: 90 % bereit',
+                  rows: [{ label: 'Begründen, warum Secure Boot nicht anwendbar ist', tag: 'Schwach', tone: 'amber', meta: '30 Min · Entwurf fertig' },
+                         { label: 'Supportzeitraum angleichen: 5 oder 10 Jahre', tag: 'Widerspruch', tone: 'red', meta: '1 Stunde' },
+                         { label: 'Prozess für gemeldete Schwachstellen schreiben', tag: 'Fehlt', tone: 'red', meta: '2 Tage' }] },
+          decide: 'Ergebnisse an den Prüfer schicken oder erst einen Experten fragen?',
+          order: { title: 'Bericht für den Prüfer', id: 'PDF · 14 Seiten', rows: [['Befunde', '5, jeweils mit Seitenangabe'], ['Bereit', '72 % jetzt, 90 % nach den Top 3'], ['Hinweis', 'Vorprüfung, kein Zertifikat']], note: 'In der technischen Doku gespeichert' }
+        } }
+      },
+      // Cover picture: the four pages, reviewed, with the findings pinned on them.
+      poster: async function (d, S) {
+        var p = await review(d, S);
+        await p.review(PEN, []); await p.review(ISO, []);
+        await p.review(RED, [S.pins.red]); await p.review(RISK, [S.pins.risk]);
+      },
+      play: { audit: audit }
+    });
+  })();
+  </script>
+</body>
+</html>
