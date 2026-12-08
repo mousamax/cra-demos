@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · component change</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=ccab7348">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=191d0345"></script>
+  <script>
+  (function () {
+    function flagged(d, S) {
+      d.title(S.reTitle, S.reSub);
+      return d.rows(S.entries);
+    }
+
+    async function build(d, S) {
+      var L = d.L;
+      // 1. A build changes one open-source library. No known vulnerability, still CoRA looks at what changed.
+      await d.popup('blue', '⚑', S.popup[0], S.popup[1]);
+      d.step(0);
+      var th = d.think();
+      d.title(S.title, S.sub);
+      await d.diff(S.diff);
+      d.tag(S.noVuln, 'green');
+      await d.wait(1200);
+      await d.work(S.work, 1100);
+      th.done();
+      d.tag(S.trigger, 'amber');
+      await d.wait(2400);
+
+      // 2. The re-assessment: the entries the new feature touches light up, the rest stays as it is. A drafted update with the reason.
+      await d.clear();
+      d.step(1);
+      await flagged(d, S);
+      d.add(d.h('div', 'breakdown in', '<div class="bh">' + L.draft + '</div>' + S.draft));
+      await d.wait(3200);
+
+      // 3. Markus approves in Jira; the assessment gets a new version in its history.
+      d.step(2);
+      await d.ticket(S.ticket);
+
+      // 4. The documents follow: CoRA writes the updates into the risk assessment and the SBOM (pen), and drafts the new manual section for approval.
+      await d.clear();
+      d.title(L.docsTitle, S.family);
+      var p = await d.papers(S.docs);
+      await p.write(0, [S.docPins[0]]);
+      await p.write(1, [S.docPins[1]]);
+      await p.write(2, [S.docPins[2]]);
+      d.pen(false); d.hidePointer();
+      d.saved(L.saved2);
+      await d.wait(3000);
+    }
+
+    CrisDemo.page({
+      product: { name: 'VX-300', icon: CrisDemo.icons.plc },
+      cases: ['build'],
+      dots: { build: 'dev' },
+      text: {
+        en: { crumb2: 'Component change, assessment update', h1a: 'Your product changes.', h1b: 'CoRA keeps your risk assessment and documents current.',
+              lead: 'When a component changes, even with no known vulnerability, CoRA checks what is new, flags the entries it touches and drafts the update. You approve it with one click.',
+              promises: ['Notices every change', 'Flags affected entries', 'One click to approve'], product: 'Compact PLC with Ethernet',
+              fine2: 'Sample company and data. The CRA asks to keep the risk assessment updated; it prescribes no tool.',
+              cases: { build: { label: 'New build', badge: 'In development · firmware 4.2.1', idle: 'Firmware 4.2.1 · build running' } },
+              draft: 'Drafted update', docsTitle: 'Technical documentation updated', saved2: 'Documentation v4.2.1 up to date: 2 updated, 1 draft to approve' },
+        de: { crumb2: 'Neue Komponente, neue Bewertung', h1a: 'Euer Produkt ändert sich.', h1b: 'CoRA hält Risikobewertung und Doku aktuell.',
+              lead: 'Ändert sich eine Komponente, auch ohne bekannte Schwachstelle, prüft CoRA, was neu ist, markiert die betroffenen Einträge und entwirft das Update. Ihr gebt mit einem Klick frei.',
+              promises: ['Bemerkt jede Änderung', 'Markiert betroffene Einträge', 'Freigabe mit einem Klick'], product: 'Kompakt-SPS mit Ethernet',
+              fine2: 'Beispielfirma und Beispieldaten. Der CRA verlangt, die Risikobewertung aktuell zu halten; ein Werkzeug schreibt er nicht vor.',
+              cases: { build: { label: 'Neuer Build', badge: 'In Entwicklung · Firmware 4.2.1', idle: 'Firmware 4.2.1 · Build läuft' } },
+              draft: 'Entwurf des Updates', docsTitle: 'Technische Doku aktualisiert', saved2: 'Doku v4.2.1 aktuell: 2 aktualisiert, 1 Entwurf zur Freigabe' }
+      },
+      data: {
+        en: { build: {
+          popup: ['Component updated: mqtt-client 2.0', 'Build 4.2.1 · open-source library'],
+          title: 'Trigger: a component was updated', sub: 'Firmware 4.2.1 compared with 4.2',
+          diff: [{ op: 'up', name: 'mqtt-client', ver: '1.4 → 2.0', note: 'open source' }, { op: 'same', name: '230 other components', ver: '', note: 'unchanged' }],
+          noVuln: 'No reported and no known vulnerabilities',
+          work: ['Reading the release notes of mqtt-client 2.0', 'New feature: remote configuration over MQTT, on by default', 'Touches 2 entries of the risk assessment'],
+          trigger: 'The function changed: re-assessment started',
+          reTitle: 'Re-assessment · firmware 4.2.1', reSub: 'Triggered by mqtt-client 2.0, not by a vulnerability',
+          entries: [['Remote access', 'Changed: new interface', 'amber'], ['Access control', 'Changed: no password on it', 'amber'], ['Firmware update', 'No change', 'grey'], ['Data stored on the device', 'No change', 'grey']],
+          draft: '<div class="brow"><span>New remote configuration, reachable from the plant network</span><b>6 → 12</b></div><div class="brow"><span>Proposal: off by default, on only with a password</span><b>1 setting</b></div><div class="brow sum"><span>After the change</span><b>6, as before</b></div>',
+          ticket: { project: 'VX-300 firmware', key: 'VX-482', title: 'Re-assessment: mqtt-client 2.0 in firmware 4.2.1', by: 'Created by CoRA · 2 entries · no known vulnerability',
+                    fields: [['Change', 'Remote configuration, on by default'], ['Risk', 'Remote access 6 → 12, back to 6 with the setting'], ['Proposal', 'Off by default, password required'], ['Assessment', 'Update 2 entries, version 4.2.1']],
+                    status: 'In review', btns: ['Comment', 'Approve'], btnDone: 'Approved ✓', doneStatus: 'Done' },
+          family: 'VX-300 · firmware 4.2.1',
+          docs: [{ name: 'Risk assessment', type: 'xlsx', pages: 'v4.2.1' }, { name: 'SBOM', type: 'json', pages: '231 comp.' }, { name: 'User manual', type: 'pdf', pages: '64 p.' }],
+          docPins: [{ line: 5, tone: 'green', text: 'Updated: remote access, access control' }, { line: 3, tone: 'green', text: 'Updated: mqtt-client 2.0' }, { line: 8, tone: 'amber', text: 'Draft: new section "Remote configuration" · to approve', add: 2 }]
+        } },
+        de: { build: {
+          popup: ['Komponente aktualisiert: mqtt-client 2.0', 'Build 4.2.1 · Open-Source-Bibliothek'],
+          title: 'Auslöser: eine Komponente wurde aktualisiert', sub: 'Firmware 4.2.1 verglichen mit 4.2',
+          diff: [{ op: 'up', name: 'mqtt-client', ver: '1.4 → 2.0', note: 'Open Source' }, { op: 'same', name: '230 weitere Komponenten', ver: '', note: 'unverändert' }],
+          noVuln: 'Keine gemeldeten und keine bekannten Schwachstellen',
+          work: ['Liest die Release Notes von mqtt-client 2.0', 'Neue Funktion: Fernkonfiguration über MQTT, ab Werk an', 'Betrifft 2 Einträge der Risikobewertung'],
+          trigger: 'Die Funktion hat sich geändert: Neubewertung gestartet',
+          reTitle: 'Neubewertung · Firmware 4.2.1', reSub: 'Ausgelöst durch mqtt-client 2.0, nicht durch eine Schwachstelle',
+          entries: [['Fernzugriff', 'Geändert: neue Schnittstelle', 'amber'], ['Zugriffsschutz', 'Geändert: kein Passwort darauf', 'amber'], ['Firmware-Update', 'Keine Änderung', 'grey'], ['Daten auf dem Gerät', 'Keine Änderung', 'grey']],
+          draft: '<div class="brow"><span>Neue Fernkonfiguration, aus dem Anlagennetz erreichbar</span><b>6 → 12</b></div><div class="brow"><span>Vorschlag: ab Werk aus, nur mit Passwort einschaltbar</span><b>1 Einstellung</b></div><div class="brow sum"><span>Nach der Änderung</span><b>6, wie vorher</b></div>',
+          ticket: { project: 'VX-300 Firmware', key: 'VX-482', title: 'Neubewertung: mqtt-client 2.0 in Firmware 4.2.1', by: 'Erstellt von CoRA · 2 Einträge · keine bekannte Schwachstelle',
+                    fields: [['Änderung', 'Fernkonfiguration, ab Werk an'], ['Risiko', 'Fernzugriff 6 → 12, mit der Einstellung zurück auf 6'], ['Vorschlag', 'Ab Werk aus, Passwort nötig'], ['Bewertung', '2 Einträge aktualisieren, Version 4.2.1']],
+                    status: 'In Prüfung', btns: ['Kommentieren', 'Freigeben'], btnDone: 'Freigegeben ✓', doneStatus: 'Erledigt' },
+          family: 'VX-300 · Firmware 4.2.1',
+          docs: [{ name: 'Risikobewertung', type: 'xlsx', pages: 'v4.2.1' }, { name: 'SBOM', type: 'json', pages: '231 Komp.' }, { name: 'Nutzerhandbuch', type: 'pdf', pages: '64 S.' }],
+          docPins: [{ line: 5, tone: 'green', text: 'Aktualisiert: Fernzugriff, Zugriffsschutz' }, { line: 3, tone: 'green', text: 'Aktualisiert: mqtt-client 2.0' }, { line: 8, tone: 'amber', text: 'Entwurf: neuer Abschnitt „Fernkonfiguration“ · zur Freigabe', add: 2 }]
+        } }
+      },
+      // Cover picture: the re-assessment with the two flagged entries and the Jira ticket in front.
+      poster: async function (d, S) {
+        await flagged(d, S);
+        await d.ticket(S.ticket);
+      },
+      play: { build: build }
+    });
+  })();
+  </script>
+</body>
+</html>

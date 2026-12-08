@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · from your code to the file</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=ccab7348">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=191d0345"></script>
+  <script>
+  (function () {
+    var JONAS = { name: 'Jonas R.', color: '#5b5fc7' };
+
+    function draft(d, S) {
+      d.title(S.drTitle, S.drSub);
+      return d.draft(S.draft, 750);
+    }
+    function pr(d, S) {
+      return d.pr(Object.assign({ person: JONAS.name, color: JONAS.color }, S.pr));
+    }
+
+    async function release(d, S) {
+      // 1. The repository is connected read-only; CoRA reads code, build files, CI and the SBOM.
+      await d.popup('app', CrisDemo.icons.github, S.popup[0], S.popup[1]);
+      d.step(0);
+      var th = d.think();
+      d.title(S.readTitle, S.readSub);
+      await d.work(S.work, 1100);
+      th.done();
+      d.tag(S.readTag, 'green');
+      await d.wait(2200);
+
+      // 2. The technical file drafts itself from the code: every line with its source file, what needs a person, one finding.
+      await d.clear();
+      d.step(1);
+      await draft(d, S);
+      var verdict = d.tag(S.verdict, 'amber');
+      await d.wait(3200);
+
+      // 3. Release 4.3: CoRA comments the documentation changes on the pull request; Jonas confirms them where he works.
+      d.step(2);
+      await pr(d, S);
+      verdict.remove(); // the saved line takes its place, so the view keeps its height
+      d.saved(S.saved);
+      await d.wait(3000);
+    }
+
+    CrisDemo.page({
+      product: { name: 'VX-300', icon: CrisDemo.icons.plc },
+      cases: ['release'],
+      dots: { release: 'dev' },
+      person: JONAS,
+      text: {
+        en: { crumb2: 'From your code to the file', h1a: 'Your developers know the answers.', h1b: 'CoRA writes them down from the code.',
+              lead: 'Connect your Git repository. CoRA drafts the parts of the technical file the code can show, each with its source file, and updates them with every release, right in the pull request.',
+              promises: ['Reads your repository', 'Drafts the technical file', 'Updates with every release'], product: 'Compact PLC with Ethernet',
+              fine2: 'Sample company and data. The CRA asks for technical documentation that is kept up to date; it prescribes no tool. Not connected to GitHub.',
+              cases: { release: { label: 'New release', badge: 'In development · firmware 4.3', idle: 'Repository vx300-firmware · not connected' } } },
+        de: { crumb2: 'Vom Code zur Doku', h1a: 'Eure Entwickler kennen die Antworten.', h1b: 'CoRA schreibt sie aus dem Code auf.',
+              lead: 'Git-Repository verbinden. CoRA entwirft die Teile der technischen Doku, die der Code belegt, jeweils mit Quelldatei, und aktualisiert sie bei jedem Release, direkt im Pull Request.',
+              promises: ['Liest euer Repository', 'Entwirft die technische Doku', 'Aktualisiert bei jedem Release'], product: 'Kompakt-SPS mit Ethernet',
+              fine2: 'Beispielfirma und Beispieldaten. Der CRA verlangt eine aktuelle technische Dokumentation; ein Werkzeug schreibt er nicht vor. Nicht mit GitHub verbunden.',
+              cases: { release: { label: 'Neues Release', badge: 'In Entwicklung · Firmware 4.3', idle: 'Repository vx300-firmware · nicht verbunden' } } }
+      },
+      data: {
+        en: { release: {
+          popup: ['Repository connected: vx300-firmware', 'GitHub · read-only access'],
+          readTitle: 'Reading the repository', readSub: 'valtrup/vx300-firmware · 1,240 files · branch main',
+          work: ['Code, build files and CI configuration', 'SBOM from the CI build: 231 components', 'Interfaces: Ethernet, web server, radio, USB', 'Login, encryption, updates, logging'],
+          readTag: 'Read-only · nothing changed in your code',
+          drTitle: 'Technical file · first draft', drSub: 'VX-300 · firmware 4.2 · from the code',
+          draft: [['Software version', '4.2.0', 'version.h'],
+                  ['Components', '231, from the CI build', 'ci/sbom.yml'],
+                  ['Network interfaces', 'Modbus on port 502 · web server off by default', 'net/services.c'],
+                  ['Encryption', 'TLS 1.3 on the web server', 'net/tls.c'],
+                  ['Updates', 'Signed, checked at every boot', 'boot/verify.c'],
+                  ['Access control', 'One service password on all controllers', 'auth/service.c', 'bad'],
+                  ['USB service port', 'In the code · reachable from outside?', 'Needs a person', 'open'],
+                  ['Intended use', 'Not in the code', 'Needs a person', 'open']],
+          verdict: '1 finding · 2 need a person',
+          pr: { repo: 'valtrup/vx300-firmware', number: 318, title: 'Release 4.3: own password per controller', author: 'Jonas R. wants to merge 12 commits into main',
+                status: 'Open', intro: 'Documentation changes in this release', btns: ['Correct', 'Confirm docs'], btnDone: 'Confirmed ✓', doneStatus: 'Merged',
+                rows: [['up', 'Access control', 'One shared password → own password per controller'], ['up', 'Network interfaces', 'Web server HTTPS only, port 80 closed'], ['up', 'Software version', '4.2.0 → 4.3.0']] },
+          saved: 'Technical file updated to v4.3 · confirmed by Jonas R. in pull request #318'
+        } },
+        de: { release: {
+          popup: ['Repository verbunden: vx300-firmware', 'GitHub · nur Lesezugriff'],
+          readTitle: 'Liest das Repository', readSub: 'valtrup/vx300-firmware · 1.240 Dateien · Branch main',
+          work: ['Code, Build-Dateien und CI-Konfiguration', 'SBOM aus dem CI-Build: 231 Komponenten', 'Schnittstellen: Ethernet, Webserver, Funk, USB', 'Login, Verschlüsselung, Updates, Logging'],
+          readTag: 'Nur Lesezugriff · am Code ändert sich nichts',
+          drTitle: 'Technische Doku · erster Entwurf', drSub: 'VX-300 · Firmware 4.2 · aus dem Code',
+          draft: [['Softwareversion', '4.2.0', 'version.h'],
+                  ['Komponenten', '231, aus dem CI-Build', 'ci/sbom.yml'],
+                  ['Netzwerk-Schnittstellen', 'Modbus auf Port 502 · Webserver ab Werk aus', 'net/services.c'],
+                  ['Verschlüsselung', 'TLS 1.3 am Webserver', 'net/tls.c'],
+                  ['Updates', 'Signiert, bei jedem Start geprüft', 'boot/verify.c'],
+                  ['Zugriffsschutz', 'Ein Service-Passwort für alle Steuerungen', 'auth/service.c', 'bad'],
+                  ['USB-Serviceport', 'Im Code · von außen erreichbar?', 'Braucht einen Menschen', 'open'],
+                  ['Bestimmungszweck', 'Steht nicht im Code', 'Braucht einen Menschen', 'open']],
+          verdict: '1 Befund · 2 brauchen einen Menschen',
+          pr: { repo: 'valtrup/vx300-firmware', number: 318, title: 'Release 4.3: eigenes Passwort je Steuerung', author: 'Jonas R. möchte 12 Commits in main zusammenführen',
+                status: 'Offen', intro: 'Änderungen an der Doku in diesem Release', btns: ['Korrigieren', 'Doku bestätigen'], btnDone: 'Bestätigt ✓', doneStatus: 'Zusammengeführt',
+                rows: [['up', 'Zugriffsschutz', 'Ein gemeinsames Passwort → eigenes Passwort je Steuerung'], ['up', 'Netzwerk-Schnittstellen', 'Webserver nur HTTPS, Port 80 geschlossen'], ['up', 'Softwareversion', '4.2.0 → 4.3.0']] },
+          saved: 'Technische Doku auf v4.3 aktualisiert · bestätigt von Jonas R. in Pull Request #318'
+        } }
+      },
+      // Cover picture: the draft from the code behind, the pull request with CoRA's documentation comment in front.
+      poster: async function (d, S) {
+        await draft(d, S);
+        await pr(d, S);
+      },
+      play: { release: release }
+    });
+  })();
+  </script>
+</body>
+</html>

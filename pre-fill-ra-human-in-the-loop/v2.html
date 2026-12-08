@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · pre-filled assessment</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=ccab7348">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=191d0345"></script>
+  <script>
+  (function () {
+    function review(d, S) {
+      d.title(S.rvTitle, S.rvSub);
+      return d.review({ rows: S.review, unsureText: S.unsure });
+    }
+
+    async function first(d, S) {
+      var L = d.L;
+      // 1. A new product, no assessment and no documents yet. Maria answers plain questions (white window: a person acts).
+      await d.popup('blue', '⚑', S.popup[0], S.popup[1]);
+      d.step(0);
+      d.title(S.qTitle, S.qSub);
+      await d.quiz(S.quiz);
+      await d.wait(1600);
+
+      // 2. CoRA drafts the whole assessment with a fixed method.
+      await d.clear(); d.light(false);
+      d.step(1);
+      var th = d.think();
+      d.title(S.dTitle, S.dSub);
+      await d.work(S.work, 900);
+      th.done();
+      await d.wait(900);
+
+      // 3. The draft fills line by line, every line with the answer or catalogue it comes from.
+      await d.clear();
+      d.title(S.raTitle, S.raSub);
+      await d.draft(S.draft, 750);
+      d.tag(S.verdict, 'amber');
+      await d.wait(2600);
+
+      // 4. Maria reviews: unsure lines first; she asks a colleague about the service port and accepts what she can judge.
+      await d.clear();
+      d.step(2);
+      var r = await review(d, S);
+      await r.act(0, 0, S.sent);
+      await r.act(1, 0, S.accepted);
+      await r.act(2, 0, S.accepted);
+      d.hidePointer();
+      await d.wait(1200);
+
+      // 5. What she holds: a draft she decided on, every decision logged.
+      await d.clear();
+      d.title(S.endTitle, S.endSub);
+      d.order(S.order);
+      await d.wait(3800);
+    }
+
+    CrisDemo.page({
+      product: { name: 'VX-300 W', icon: CrisDemo.icons.plc },
+      cases: ['first'],
+      dots: { first: 'dev' },
+      person: { name: 'Maria S.', color: '#5b5fc7' },
+      text: {
+        en: { crumb2: 'Pre-filled assessment', h1a: 'A risk assessment starts with a blank page.', h1b: 'CoRA fills it with you, line by line.',
+              lead: 'No documents yet? Answer about 15 plain questions about your product. CoRA drafts the whole risk assessment, every line with its reason, and you accept, change or pass it on.',
+              promises: ['Plain questions, no jargon', 'A full draft at once', 'You review, you decide'], product: 'New variant with a radio module',
+              fine2: 'Sample company and data. Example method: likelihood × impact. The CRA asks for a documented risk assessment; it prescribes no method and no tool.',
+              cases: { first: { label: 'First assessment', badge: 'In development · before launch', idle: 'VX-300 W · no risk assessment yet' } } },
+        de: { crumb2: 'Vorausgefüllte Bewertung', h1a: 'Die Risikobewertung beginnt mit einem leeren Blatt.', h1b: 'CoRA füllt es mit euch, Zeile für Zeile.',
+              lead: 'Noch keine Dokumente? Rund 15 einfache Fragen zum Produkt beantworten. CoRA entwirft die ganze Risikobewertung, jede Zeile mit Begründung, und ihr übernehmt, ändert oder gebt sie weiter.',
+              promises: ['Einfache Fragen, kein Fachjargon', 'Sofort ein kompletter Entwurf', 'Ihr prüft und entscheidet'], product: 'Neue Variante mit Funkmodul',
+              fine2: 'Beispielfirma und Beispieldaten. Beispielmethode: Wahrscheinlichkeit × Auswirkung. Der CRA verlangt eine dokumentierte Risikobewertung; Methode und Werkzeug schreibt er nicht vor.',
+              cases: { first: { label: 'Erste Bewertung', badge: 'In Entwicklung · vor Marktstart', idle: 'VX-300 W · noch keine Risikobewertung' } } }
+      },
+      data: {
+        en: { first: {
+          popup: ['New product: VX-300 W', 'First risk assessment due before launch · no documents yet'],
+          qTitle: 'A few plain questions about the VX-300 W', qSub: 'No security words. "Don\'t know" is a fine answer.',
+          quiz: { from: 12, total: 15, questions: [
+            { q: 'Does it talk to an app, a cloud or other devices by radio?', opts: ['Yes', 'No', 'Don\'t know'], pick: 0, short: 'Talks by radio, app or cloud' },
+            { q: 'Where is it used?', opts: ['At home', 'Factory hall', 'Outdoors'], pick: 1, short: 'Where it is used' },
+            { q: 'Is there a service port, for example USB, for technicians?', hint: 'Not sure? CoRA will ask a colleague later.', opts: ['Yes', 'No', 'Don\'t know'], pick: 2, tone: 'amber', short: 'Service port' }
+          ] },
+          dTitle: 'Drafting the risk assessment', dSub: 'Fixed method · same answers, same draft',
+          work: ['Product profile from your 15 answers', 'Interfaces and what is worth protecting', 'Threats from a standard catalogue', 'Score and proposed measure per threat', 'Table of the CRA security requirements'],
+          raTitle: 'Draft · risk assessment VX-300 W', raSub: 'Every line shows where it comes from',
+          draft: [['Radio module', 'Taken over remotely · 16 · encrypted link', 'Your answer: radio, yes', 'bad'],
+                  ['App pairing', 'Default password · 12 · own password per device', 'Your answer: app, yes'],
+                  ['Firmware update', 'Manipulated update · 10 · signed updates', 'Catalogue: updatable devices'],
+                  ['Service port (USB)', 'Programs changed on site · to confirm', 'Your answer: don\'t know', 'open'],
+                  ['Bluetooth', 'Not relevant', 'Your answer: no Bluetooth'],
+                  ['CRA requirements', '13 of 13 drafted, 2 to confirm', 'From the lines above']],
+          verdict: 'Full draft in 2 minutes · 2 lines unsure',
+          rvTitle: 'Your review · unsure lines first', rvSub: 'Accept what you can judge, pass on what you can\'t',
+          unsure: 'Unsure',
+          review: [
+            { label: 'Service port (USB)', score: '?', tone: 'grey', why: 'You said "don\'t know" · someone on site could change programs', unsure: true, btns: ['Ask Jonas R.', 'Change'] },
+            { label: 'Radio module taken over remotely', score: 16, tone: 'bad', why: 'From "radio, yes" · proposal: encrypted link, signed updates', unsure: true, btns: ['Accept', 'Change'] },
+            { label: 'App pairing with a default password', score: 12, tone: 'warn', why: 'From "app, yes" · proposal: own password per device', btns: ['Accept', 'Change'] },
+            { label: 'Manipulated firmware update', score: 10, tone: 'warn', why: 'Standard catalogue · proposal: signed updates', btns: ['Accept', 'Change'] },
+            { label: 'Bluetooth', score: '–', tone: 'grey', why: 'Not relevant: you said there is no Bluetooth', btns: ['Accept', 'Change'] }
+          ],
+          sent: 'Sent to Jonas ✓', accepted: 'Accepted ✓',
+          endTitle: 'Your draft, your decisions', endSub: 'VX-300 W · ready for the technical file once Jonas answers',
+          order: { title: 'Risk assessment VX-300 W', id: 'Draft v0.9', rows: [['Lines accepted', '11 of 13'], ['Asked a colleague', '1 · Jonas R.'], ['Changed by you', '1']], note: 'Every decision logged with name and time · export to Word or Excel' }
+        } },
+        de: { first: {
+          popup: ['Neues Produkt: VX-300 W', 'Erste Risikobewertung vor Marktstart · noch keine Dokumente'],
+          qTitle: 'Ein paar einfache Fragen zur VX-300 W', qSub: 'Keine Security-Begriffe. "Weiß nicht" ist eine gute Antwort.',
+          quiz: { from: 12, total: 15, questions: [
+            { q: 'Spricht sie per Funk mit einer App, einer Cloud oder anderen Geräten?', opts: ['Ja', 'Nein', 'Weiß nicht'], pick: 0, short: 'Funk, App oder Cloud' },
+            { q: 'Wo wird sie eingesetzt?', opts: ['Zu Hause', 'Fabrikhalle', 'Im Freien'], pick: 1, short: 'Einsatzort' },
+            { q: 'Gibt es einen Service-Anschluss, zum Beispiel USB, für Techniker?', hint: 'Unsicher? CoRA fragt später eine Kollegin oder einen Kollegen.', opts: ['Ja', 'Nein', 'Weiß nicht'], pick: 2, tone: 'amber', short: 'Service-Anschluss' }
+          ] },
+          dTitle: 'Risikobewertung wird entworfen', dSub: 'Feste Methode · gleiche Antworten, gleicher Entwurf',
+          work: ['Produktprofil aus euren 15 Antworten', 'Schnittstellen und was zu schützen ist', 'Bedrohungen aus einem Standardkatalog', 'Bewertung und Maßnahme je Bedrohung', 'Tabelle der CRA-Sicherheitsanforderungen'],
+          raTitle: 'Entwurf · Risikobewertung VX-300 W', raSub: 'Jede Zeile zeigt, woher sie kommt',
+          draft: [['Funkmodul', 'Fernübernahme · 16 · verschlüsselte Verbindung', 'Eure Antwort: Funk, ja', 'bad'],
+                  ['App-Kopplung', 'Standardpasswort · 12 · eigenes Passwort je Gerät', 'Eure Antwort: App, ja'],
+                  ['Firmware-Update', 'Manipuliertes Update · 10 · signierte Updates', 'Katalog: updatefähige Geräte'],
+                  ['Service-Anschluss (USB)', 'Programme vor Ort geändert · zu bestätigen', 'Eure Antwort: weiß nicht', 'open'],
+                  ['Bluetooth', 'Nicht relevant', 'Eure Antwort: kein Bluetooth'],
+                  ['CRA-Anforderungen', '13 von 13 entworfen, 2 zu bestätigen', 'Aus den Zeilen oben']],
+          verdict: 'Kompletter Entwurf in 2 Minuten · 2 Zeilen unsicher',
+          rvTitle: 'Eure Prüfung · unsichere Zeilen zuerst', rvSub: 'Übernehmen, was ihr beurteilen könnt, weitergeben, was nicht',
+          unsure: 'Unsicher',
+          review: [
+            { label: 'Service-Anschluss (USB)', score: '?', tone: 'grey', why: 'Ihr sagtet "weiß nicht" · jemand vor Ort könnte Programme ändern', unsure: true, btns: ['Jonas R. fragen', 'Ändern'] },
+            { label: 'Fernübernahme über das Funkmodul', score: 16, tone: 'bad', why: 'Aus "Funk, ja" · Vorschlag: verschlüsselte Verbindung, signierte Updates', unsure: true, btns: ['Übernehmen', 'Ändern'] },
+            { label: 'App-Kopplung mit Standardpasswort', score: 12, tone: 'warn', why: 'Aus "App, ja" · Vorschlag: eigenes Passwort je Gerät', btns: ['Übernehmen', 'Ändern'] },
+            { label: 'Manipuliertes Firmware-Update', score: 10, tone: 'warn', why: 'Standardkatalog · Vorschlag: signierte Updates', btns: ['Übernehmen', 'Ändern'] },
+            { label: 'Bluetooth', score: '–', tone: 'grey', why: 'Nicht relevant: laut euch kein Bluetooth', btns: ['Übernehmen', 'Ändern'] }
+          ],
+          sent: 'An Jonas gesendet ✓', accepted: 'Übernommen ✓',
+          endTitle: 'Euer Entwurf, eure Entscheidungen', endSub: 'VX-300 W · bereit für die technische Doku, sobald Jonas antwortet',
+          order: { title: 'Risikobewertung VX-300 W', id: 'Entwurf v0.9', rows: [['Zeilen übernommen', '11 von 13'], ['Kollegen gefragt', '1 · Jonas R.'], ['Von euch geändert', '1']], note: 'Jede Entscheidung mit Name und Zeit protokolliert · Export nach Word oder Excel' }
+        } }
+      },
+      // Cover picture: the drafted lines with reason and source, ready for review.
+      poster: async function (d, S) {
+        await review(d, S);
+      },
+      play: { first: first }
+    });
+  })();
+  </script>
+</body>
+</html>

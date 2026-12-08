@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · start from your documents</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=ccab7348">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=191d0345"></script>
+  <script>
+  (function () {
+    var SAFETY = 0, RED = 1, DATA = 2, MANUAL = 3;
+
+    function skeleton(d, S) {
+      d.title(S.skTitle, S.skSub);
+      return d.draft(S.draft, 750);
+    }
+
+    async function start(d, S) {
+      var L = d.L;
+      // 1. A new product needs its first risk assessment; Maria drags in the documents she already has (white window: a person acts).
+      await d.popup('blue', '⚑', S.popup[0], S.popup[1]);
+      d.step(0);
+      await d.upload(S.upload);
+      await d.clear(); d.light(false);
+
+      // CoRA reads every page with the magnifier and pins the facts it finds.
+      var th = d.think();
+      d.title(S.readTitle, S.readSub);
+      var p = await d.papers(S.docs);
+      await p.review(MANUAL, [S.pins.manual]);
+      await p.review(DATA, [S.pins.data]);
+      await p.review(SAFETY, [S.pins.safety]);
+      await p.review(RED, [S.pins.red]);
+      d.lens(false); d.hidePointer();
+      th.done();
+      await d.wait(1800);
+
+      // 2. The skeleton fills line by line, every line with its source; the gaps and the conflict stand out.
+      await d.clear();
+      d.step(1);
+      await skeleton(d, S);
+      d.tag(S.verdict, 'amber');
+      await d.wait(3000);
+
+      // 3. A white window: how much is filled, and the gaps as questions for the people who know. Maria sends them.
+      await d.clear();
+      d.step(2);
+      d.light(true);
+      d.title(L.gapsTitle, S.skSub);
+      await d.gauge(S.gauge);
+      await d.todo(S.todo);
+      var b = d.decision(S.decide, [L.later, L.send]);
+      await d.wait(700);
+      await d.click(b[1]);
+      b[1].classList.add('done'); b[1].textContent = L.sent; b[0].style.opacity = '.4'; d.hidePointer();
+      await d.wait(600);
+      b[1].closest('.decide').remove();
+      d.order(S.order);
+      await d.wait(3000);
+    }
+
+    CrisDemo.page({
+      product: { name: 'VX-300 W', icon: CrisDemo.icons.plc },
+      cases: ['start'],
+      dots: { start: 'dev' },
+      person: { name: 'Maria S.', color: '#5b5fc7' },
+      text: {
+        en: { crumb2: 'Start from your documents', h1a: 'The answers already exist.', h1b: 'CoRA finds them in your documents.',
+              lead: 'Drop in your safety assessment, RED package, datasheet and manual. You get a half-filled risk assessment where every entry shows its source page. Only the gaps are left for you.',
+              promises: ['Reads what you already have', 'Every entry shows its source', 'Only the gaps are left'], product: 'New variant with a radio module',
+              fine2: 'Sample company and data. The CRA says what the risk assessment must take into account, such as intended use, environment and assets; it prescribes no form.',
+              cases: { start: { label: 'New product', badge: 'In development · first assessment', idle: 'Risk assessment · not started' } },
+              gapsTitle: 'What only you can answer', later: 'Later', send: 'Send the questions', sent: 'Questions sent ✓' },
+        de: { crumb2: 'Aus euren Dokumenten', h1a: 'Die Antworten gibt es schon.', h1b: 'CoRA findet sie in euren Dokumenten.',
+              lead: 'Sicherheitsbeurteilung, RED-Paket, Datenblatt und Handbuch hineinziehen. Ihr bekommt eine halb ausgefüllte Risikobewertung, jeder Eintrag mit Quellseite. Für euch bleiben nur die Lücken.',
+              promises: ['Liest, was ihr schon habt', 'Jeder Eintrag mit Quelle', 'Nur die Lücken bleiben'], product: 'Neue Variante mit Funkmodul',
+              fine2: 'Beispielfirma und Beispieldaten. Der CRA sagt, was die Risikobewertung berücksichtigen muss, etwa Zweck, Umgebung und Schutzgüter; ein Formular schreibt er nicht vor.',
+              cases: { start: { label: 'Neues Produkt', badge: 'In Entwicklung · erste Bewertung', idle: 'Risikobewertung · noch nicht begonnen' } },
+              gapsTitle: 'Was nur ihr beantworten könnt', later: 'Später', send: 'Fragen verschicken', sent: 'Fragen verschickt ✓' }
+      },
+      data: {
+        en: { start: {
+          popup: ['New product: VX-300 W', 'The CRA risk assessment is due before launch'],
+          upload: { title: 'Your documents', sub: 'VX-300 W · CE file', folder: 'CE file · VX-300 W', hint: 'Drop your documents here', done: '4 documents · 130 pages · ready to read',
+                    files: [{ name: 'Safety risk assessment', type: 'xlsx', pages: '22 sh.' }, { name: 'RED package', type: 'pdf', pages: '38 p.' }, { name: 'Datasheet', type: 'pdf', pages: '6 p.' }, { name: 'User manual', type: 'pdf', pages: '64 p.' }] },
+          readTitle: 'Reading your documents', readSub: 'VX-300 W · 4 documents · 130 pages',
+          docs: [{ name: 'Safety risk assessment', type: 'xlsx', pages: '22 sh.' }, { name: 'RED package', type: 'pdf', pages: '38 p.' }, { name: 'Datasheet', type: 'pdf', pages: '6 p.' }, { name: 'User manual', type: 'pdf', pages: '64 p.' }],
+          pins: { manual: { line: 3, tone: 'green', text: 'Intended use, environment' },
+                  data: { line: 2, tone: 'green', text: 'Interfaces: Ethernet, radio, USB' },
+                  safety: { line: 5, tone: 'green', text: 'Assets: safe stop, programs' },
+                  red: { line: 7, tone: 'red', text: 'Radio always on · manual says off' } },
+          skTitle: 'Risk assessment · first skeleton', skSub: 'VX-300 W · 12 fields · from 4 documents',
+          draft: [['Intended use', 'Controls machines in industrial plants', 'Manual p. 4'],
+                  ['Environment', 'Plant networks, separated from office IT', 'Manual p. 9'],
+                  ['Interfaces', 'Ethernet, radio module, USB service port', 'Datasheet p. 2'],
+                  ['Assets', 'Safe stop, machine programs, configuration', 'Safety RA, sheet 2'],
+                  ['Existing controls', 'Password login, encrypted radio link', 'RED package p. 21'],
+                  ['Radio by default', 'Off (manual) or on (RED package)?', 'Conflict', 'bad'],
+                  ['Update signing', 'No document says', 'Open', 'open'],
+                  ['Support period', 'No document says', 'Open', 'open']],
+          verdict: '9 of 12 filled · 2 open · 1 conflict',
+          gauge: { k: 'Filled from your documents', value: 75, counts: [[9, 'filled', 'green'], [2, 'open', 'amber'], [1, 'conflict', 'red']] },
+          todo: { head: 'Questions for the people who know', footer: 'Then the skeleton is complete',
+                  rows: [{ label: 'Radio on or off by default? Manual and RED package disagree', tag: 'Conflict', tone: 'red', meta: 'Product management' },
+                         { label: 'How are firmware updates signed?', tag: 'Open', tone: 'amber', meta: 'Firmware team' },
+                         { label: 'How long does the radio module get security updates?', tag: 'Open', tone: 'amber', meta: 'Purchasing' }] },
+          decide: 'Send the 3 questions to the people who know?',
+          order: { title: 'Risk assessment VX-300 W · skeleton', id: '9 of 12 filled', rows: [['Sources', '4 documents, every entry with its page'], ['Open', '3 questions sent'], ['Next', 'Assess threats and risks']], note: 'Saved to the technical file' }
+        } },
+        de: { start: {
+          popup: ['Neues Produkt: VX-300 W', 'Die CRA-Risikobewertung muss vor dem Marktstart stehen'],
+          upload: { title: 'Eure Dokumente', sub: 'VX-300 W · CE-Akte', folder: 'CE-Akte · VX-300 W', hint: 'Dokumente hier ablegen', done: '4 Dokumente · 130 Seiten · bereit zum Lesen',
+                    files: [{ name: 'Sicherheitsbeurteilung', type: 'xlsx', pages: '22 Bl.' }, { name: 'RED-Paket', type: 'pdf', pages: '38 S.' }, { name: 'Datenblatt', type: 'pdf', pages: '6 S.' }, { name: 'Bedienungsanleitung', type: 'pdf', pages: '64 S.' }] },
+          readTitle: 'Liest eure Dokumente', readSub: 'VX-300 W · 4 Dokumente · 130 Seiten',
+          docs: [{ name: 'Sicherheitsbeurteilung', type: 'xlsx', pages: '22 Bl.' }, { name: 'RED-Paket', type: 'pdf', pages: '38 S.' }, { name: 'Datenblatt', type: 'pdf', pages: '6 S.' }, { name: 'Bedienungsanleitung', type: 'pdf', pages: '64 S.' }],
+          pins: { manual: { line: 3, tone: 'green', text: 'Zweck, Einsatzumgebung' },
+                  data: { line: 2, tone: 'green', text: 'Schnittstellen: Ethernet, Funk, USB' },
+                  safety: { line: 5, tone: 'green', text: 'Schutzgüter: sicherer Halt, Programme' },
+                  red: { line: 7, tone: 'red', text: 'Funk immer an · Anleitung sagt aus' } },
+          skTitle: 'Risikobewertung · erstes Gerüst', skSub: 'VX-300 W · 12 Felder · aus 4 Dokumenten',
+          draft: [['Bestimmungszweck', 'Steuert Maschinen in Industrieanlagen', 'Anleitung S. 4'],
+                  ['Einsatzumgebung', 'Anlagennetze, getrennt von der Büro-IT', 'Anleitung S. 9'],
+                  ['Schnittstellen', 'Ethernet, Funkmodul, USB-Serviceport', 'Datenblatt S. 2'],
+                  ['Schutzgüter', 'Sicherer Halt, Maschinenprogramme, Konfiguration', 'Sicherheitsbeurt., Bl. 2'],
+                  ['Bestehende Maßnahmen', 'Passwort-Login, verschlüsselte Funkverbindung', 'RED-Paket S. 21'],
+                  ['Funk ab Werk', 'Aus (Anleitung) oder an (RED-Paket)?', 'Widerspruch', 'bad'],
+                  ['Signierte Updates', 'Steht in keinem Dokument', 'Offen', 'open'],
+                  ['Supportzeitraum', 'Steht in keinem Dokument', 'Offen', 'open']],
+          verdict: '9 von 12 ausgefüllt · 2 offen · 1 Widerspruch',
+          gauge: { k: 'Aus euren Dokumenten ausgefüllt', value: 75, counts: [[9, 'ausgefüllt', 'green'], [2, 'offen', 'amber'], [1, 'Widerspruch', 'red']] },
+          todo: { head: 'Fragen an die, die es wissen', footer: 'Dann ist das Gerüst vollständig',
+                  rows: [{ label: 'Funk ab Werk an oder aus? Anleitung und RED-Paket widersprechen sich', tag: 'Widerspruch', tone: 'red', meta: 'Produktmanagement' },
+                         { label: 'Wie werden Firmware-Updates signiert?', tag: 'Offen', tone: 'amber', meta: 'Firmware-Team' },
+                         { label: 'Wie lange bekommt das Funkmodul Sicherheitsupdates?', tag: 'Offen', tone: 'amber', meta: 'Einkauf' }] },
+          decide: 'Die 3 Fragen an die verschicken, die es wissen?',
+          order: { title: 'Risikobewertung VX-300 W · Gerüst', id: '9 von 12 ausgefüllt', rows: [['Quellen', '4 Dokumente, jeder Eintrag mit Seite'], ['Offen', '3 Fragen verschickt'], ['Nächster Schritt', 'Bedrohungen und Risiken bewerten']], note: 'In der technischen Doku gespeichert' }
+        } }
+      },
+      // Cover picture: the half-filled skeleton, a source on every line, the gaps and the conflict in colour.
+      poster: async function (d, S) {
+        await skeleton(d, S);
+        d.tag(S.verdict, 'amber');
+      },
+      play: { start: start }
+    });
+  })();
+  </script>
+</body>
+</html>

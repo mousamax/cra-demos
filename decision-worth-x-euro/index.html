@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>This decision is worth X euro · prototype</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <style>
+    /* Styles only this prototype needs. Shared styles live in kit/kit.css. */
+    .place { padding: 16px 18px; }
+    .place .verdict { font-size: 18px; font-weight: 680; margin-top: 6px; }
+    .place.yes { border-color: var(--bad); }
+    .measure { padding: 16px 18px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
+    .measure:hover { border-color: var(--accent); }
+    .measure.picked { border-color: var(--ok); outline: 2px solid var(--ok); }
+    .measure.picked.bad { border-color: var(--bad); outline-color: var(--bad); }
+    .measure .badge { align-self: flex-start; }
+    .measure .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); font-weight: 600; }
+    .rule { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div id="app" class="app"></div>
+  <script src="kit/kit.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · Fix it or not?</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=ccab7348">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=191d0345"></script>
+  <script>
+  (function () {
+  var HOW = {
+    en: { eyebrow: 'How it works', title: 'From your data<br>to a clear decision.',
+          lead: 'CoRA connects what you already have: who bought what, what your contracts promise, what is at stake for your name, and what the law asks. Every finding gets a price and a plan.',
+          steps: [['Connect', 'Sales, contracts, product data, law'], ['Assess', 'Exploitable here? Required by the CRA?'], ['Decide', 'Worst case, fix cost, plan, proof']],
+          srcLabel: 'Your data and the law', outLabel: 'What you get',
+          sources: [['▦', '#e3edff', '#26406f', 'Installed base', '12,000 units, which customers'], ['§', '#eef0f7', '#3d4f8f', 'Customer contracts', 'Penalties, liability, SLAs'],
+                    ['★', '#fbf1dc', '#a06a00', 'Reputation', 'Key accounts, market signals'], ['§', '#f2ecf8', '#6b3fa0', 'Law', 'CRA (EU 2024/2847), liability rules'],
+                    ['!', '#fdeceb', '#b3261e', 'Vulnerability alerts', 'Supplier advisories, EU database'], ['⌁', '#e7f2f1', '#0b7a75', 'Product data', 'SBOM, firmware, where it runs']],
+          core: ['Exploitable here?', 'Required by the CRA?', 'What does it cost?'],
+          outputs: [['€', '#fdeceb', '#b3261e', 'Worst case and probability', 'Split into damages, customers, reputation'], ['✓', '#e4f5ec', '#14804a', 'Fix cost and plan', 'Countermeasures, ready to start'], ['▤', '#eef0f7', '#3d4f8f', 'Proof for the technical file', 'Every decision with its reasons']] },
+    de: { eyebrow: 'So funktioniert’s', title: 'Von euren Daten<br>zur klaren Entscheidung.',
+          lead: 'CoRA verbindet, was ihr schon habt: wer was gekauft hat, was eure Verträge versprechen, was für euren Ruf auf dem Spiel steht und was das Gesetz verlangt. Jede Schwachstelle bekommt einen Preis und einen Plan.',
+          steps: [['Verbinden', 'Vertrieb, Verträge, Produktdaten, Gesetz'], ['Bewerten', 'Hier ausnutzbar? Vom CRA verlangt?'], ['Entscheiden', 'Worst Case, Fix-Kosten, Plan, Nachweis']],
+          srcLabel: 'Eure Daten und das Gesetz', outLabel: 'Was ihr bekommt',
+          sources: [['▦', '#e3edff', '#26406f', 'Installierte Basis', '12.000 Geräte, welche Kunden'], ['§', '#eef0f7', '#3d4f8f', 'Kundenverträge', 'Vertragsstrafen, Haftung, SLAs'],
+                    ['★', '#fbf1dc', '#a06a00', 'Reputation', 'Schlüsselkunden, Marktsignale'], ['§', '#f2ecf8', '#6b3fa0', 'Gesetz', 'CRA (EU 2024/2847), Haftungsregeln'],
+                    ['!', '#fdeceb', '#b3261e', 'Schwachstellen-Meldungen', 'Lieferantenhinweise, EU-Datenbank'], ['⌁', '#e7f2f1', '#0b7a75', 'Produktdaten', 'SBOM, Firmware, Einsatzorte']],
+          core: ['Hier ausnutzbar?', 'Vom CRA verlangt?', 'Was kostet es?'],
+          outputs: [['€', '#fdeceb', '#b3261e', 'Worst Case und Wahrscheinlichkeit', 'Aufgeteilt in Schadensersatz, Kunden, Ruf'], ['✓', '#e4f5ec', '#14804a', 'Fix-Kosten und Plan', 'Maßnahmen, startklar'], ['▤', '#eef0f7', '#3d4f8f', 'Nachweis für die technische Doku', 'Jede Entscheidung mit Begründung']] }
+  };
+  CrisDemo.page({
+    product: { name: 'VX-300', icon: CrisDemo.icons.plc },
+    cases: ['live', 'dev'],
+    clickDemo: 'index.html',
+    how: HOW,
+    text: {
+      en: { crumb2: 'Risk decisions', h1a: 'Fix it or not?', h1b: 'Know what it costs.',
+            lead: 'CoRA, your AI agent for the CRA, checks every security finding: must you fix it, what does the fix cost, and what could not fixing cost?',
+            promises: ['Sorts what must be fixed', 'Puts a price on both options', 'Saves your reasoning'], product: 'Compact PLC with Ethernet',
+            cases: { live: { label: 'Product live', badge: 'Live · 12,000 in the field', idle: '12,000 in the field · no open risks' },
+                     dev: { label: 'In development', badge: 'In development · firmware 4.2', idle: 'Firmware 4.2 · release in 3 weeks' } },
+            worst: 'Worst case', fixHow: 'What the fix takes' },
+      de: { crumb2: 'Risikoentscheidungen', h1a: 'Fixen oder nicht?', h1b: 'Wissen, was es kostet.',
+            lead: 'CoRA, dein KI-Agent für den CRA, prüft jede Schwachstelle: Musst du sie beheben, was kostet der Fix und was kann Nichtstun kosten?',
+            promises: ['Sortiert, was Pflicht ist', 'Beziffert beide Optionen', 'Speichert eure Begründung'], product: 'Kompakt-SPS mit Ethernet',
+            cases: { live: { label: 'Produkt im Feld', badge: 'Im Feld · 12.000 Steuerungen', idle: '12.000 im Feld · keine offenen Risiken' },
+                     dev: { label: 'In Entwicklung', badge: 'In Entwicklung · Firmware 4.2', idle: 'Firmware 4.2 · Release in 3 Wochen' } },
+            worst: 'Worst Case', fixHow: 'Was der Fix braucht' }
+    },
+    data: {
+      en: {
+        live: { popup: ['Supplier reported a vulnerability', 'Ethernet chip firmware'], title: 'Remote stop over Ethernet', sub: 'Supplier advisory · Ethernet chip',
+          work: ['Affects 12,000 controllers', 'Reachable from plant networks', 'Not actively exploited yet'], verdict: 'CRA: fix in line with the risk',
+          fix: { k: 'Fix', d: 'Supplier update · 6 person-days', n: 9000, parts: [['Install supplier update', '2 days', 3000], ['Test on 3 test rigs', '3 days', 4500], ['Roll out to 12,000 controllers', '1 day', 1500]] },
+          keep: { k: "Don't fix", d: 'Worst case', n: 600000, prob: '12%', parts: [['Damages to customers', 300000], ['Lost customers', 200000], ['Reputation damage', 100000]] },
+          decide: 'Fix for €9,000 instead of risking €600,000', btn: 'Fix', btnDone: 'Fixing ✓',
+          done: { title: 'Work order created', id: 'WO-2026-118', rows: [['Task', 'Install supplier update in 4.1.3'], ['Team', 'Firmware'], ['Due', 'in 2 weeks'], ['Reason', '€9,000 against €600,000 worst case']] } },
+        dev: { popup: ['Release check: 2 findings', 'Firmware 4.2'],
+          rows: [['Same service password on all controllers', 'Required by CRA', 'red'], ['Old web server library', 'CRA-compliant · risk remains', 'amber']],
+          title: 'Old web server library', sub: 'Off by default · customers can switch it on',
+          fix: { k: 'Fix anyway', d: 'Library update · 3 person-days', n: 4000, parts: [['Update the library', '2 days', 2700], ['Regression test', '1 day', 1300]] },
+          keep: { k: 'Keep as is', d: 'Worst case', n: 400000, prob: '2%', parts: [['Contract penalties, 2 key accounts', 250000], ['Reputation damage', 150000]] },
+          decide: 'Your call: €4,000 now, or risk €400,000', btnAlt: 'Accept risk', btn: 'Fix anyway', btnDone: 'Planned for 4.2 ✓',
+          done: { title: 'Added to firmware 4.2', id: 'WO-2026-119', rows: [['Task', 'Update the web server library'], ['Release', 'Firmware 4.2'], ['Reason', 'Contract penalties at 2 key accounts']] } }
+      },
+      de: {
+        live: { popup: ['Lieferant meldet Schwachstelle', 'Ethernet-Chip-Firmware'], title: 'Fernstopp über Ethernet möglich', sub: 'Lieferantenhinweis · Ethernet-Chip',
+          work: ['Betrifft 12.000 Steuerungen', 'Erreichbar aus Anlagennetzen', 'Noch nicht aktiv ausgenutzt'], verdict: 'CRA: nach Risiko beheben',
+          fix: { k: 'Fixen', d: 'Lieferanten-Update · 6 Personentage', n: 9000, parts: [['Lieferanten-Update einspielen', '2 Tage', 3000], ['Auf 3 Prüfständen testen', '3 Tage', 4500], ['An 12.000 Steuerungen ausrollen', '1 Tag', 1500]] },
+          keep: { k: 'Nicht fixen', d: 'Worst Case', n: 600000, prob: '12 %', parts: [['Schadensersatz an Kunden', 300000], ['Kundenverlust', 200000], ['Rufschaden', 100000]] },
+          decide: 'Für 9.000 € fixen statt 600.000 € riskieren', btn: 'Fixen', btnDone: 'Wird gefixt ✓',
+          done: { title: 'Arbeitsauftrag erstellt', id: 'WO-2026-118', rows: [['Aufgabe', 'Lieferanten-Update in 4.1.3 einspielen'], ['Team', 'Firmware'], ['Fällig', 'in 2 Wochen'], ['Begründung', '9.000 € gegen 600.000 € Worst Case']] } },
+        dev: { popup: ['Release-Check: 2 Befunde', 'Firmware 4.2'],
+          rows: [['Gleiches Service-Passwort auf allen Steuerungen', 'Pflicht laut CRA', 'red'], ['Alte Webserver-Bibliothek', 'CRA-konform · Restrisiko', 'amber']],
+          title: 'Alte Webserver-Bibliothek', sub: 'Ab Werk aus · Kunden können ihn einschalten',
+          fix: { k: 'Trotzdem fixen', d: 'Bibliotheks-Update · 3 Personentage', n: 4000, parts: [['Bibliothek aktualisieren', '2 Tage', 2700], ['Regressionstest', '1 Tag', 1300]] },
+          keep: { k: 'So lassen', d: 'Worst Case', n: 400000, prob: '2 %', parts: [['Vertragsstrafen, 2 Schlüsselkunden', 250000], ['Rufschaden', 150000]] },
+          decide: 'Deine Wahl: 4.000 € jetzt oder 400.000 € riskieren', btnAlt: 'Risiko tragen', btn: 'Trotzdem fixen', btnDone: 'Geplant für 4.2 ✓',
+          done: { title: 'In Firmware 4.2 eingeplant', id: 'WO-2026-119', rows: [['Aufgabe', 'Webserver-Bibliothek aktualisieren'], ['Release', 'Firmware 4.2'], ['Begründung', 'Vertragsstrafen bei 2 Schlüsselkunden']] } }
+      }
+    },
+    // Cover picture: the priced view of the chosen case, worst case open, decision still to make.
+    poster: async function (d, S) { S.fix.head = d.L.fixHow; S.keep.head = d.L.worst; await d.compare(S); },
+    play: {
+      // Product live: supplier alert → checked and sorted → priced → fixed and saved.
+      live: async function (d, S) {
+        await d.popup('amber', '!', S.popup[0], S.popup[1]);
+        d.step(0);
+        var th = d.think();
+        d.title(S.title, S.sub);
+        await d.work(S.work);
+        th.done(); d.tag(S.verdict, 'amber');
+        await d.wait(2400); await d.clear();
+        S.fix.head = d.L.fixHow; S.keep.head = d.L.worst;
+        await d.compare(S);
+        await d.wait(2800);
+      },
+      // In development: release check → sorted (one required, one legal but risky) → priced → decided and saved.
+      dev: async function (d, S) {
+        await d.popup('blue', '⚑', S.popup[0], S.popup[1]);
+        d.step(0);
+        var th = d.think();
+        var rows = await d.rows(S.rows);
+        th.done(); await d.wait(1200);
+        await d.click(rows[1]); rows[1].classList.add('pick'); rows[0].classList.add('dim'); d.hidePointer();
+        await d.wait(500); await d.clear();
+        S.fix.head = d.L.fixHow; S.keep.head = d.L.worst;
+        await d.compare(S);
+        await d.wait(2800);
+      }
+    }
+  });
+  })();
+  </script>
+</body>
+</html>

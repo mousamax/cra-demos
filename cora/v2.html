@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>CoRA · know what's inside, keep it current</title>
+  <link rel="icon" href="../_kit/logo/cora-mark.svg">
+  
+  <link rel="stylesheet" href="../_kit/cris-demo.css?v=ccab7348">
+</head>
+<body>
+  <script src="../_kit/cris-demo.js?v=191d0345"></script>
+  <script>
+  (function () {
+    var LENA = '#5b5fc7', MARKUS = '#0f7b6c', DISPLAY = 3;
+
+    function mapOf(d, S, shown) {
+      var o = Object.assign({}, S.map, { shown: !!shown });
+      o.root = Object.assign({ icon: CrisDemo.icons.fridge }, S.map.root);
+      return d.map(o);
+    }
+    // The change on the map: the display is swapped, its new Bluetooth radio lights up.
+    function changed(m, S) {
+      m.focus(DISPLAY);
+      m.swap(DISPLAY, S.dt40[0], S.dt40[1]);
+      m.kid(DISPLAY, 0, S.dt40[2], '');
+      m.kid(DISPLAY, 1, S.dt40[3], 'bad');
+      m.flag(DISPLAY, 'warn');
+    }
+    async function sign(d, S, o) {
+      d.light(true);
+      d.title(o.title, o.sub);
+      var b = d.decision(o.bar, [d.L.comment, d.L.sign]);
+      await d.wait(900);
+      d.as('Lena H.', LENA);
+      await d.click(b[1]);
+      b[1].classList.add('done'); b[1].textContent = d.L.signed; b[0].style.opacity = '.4'; d.hidePointer();
+      await d.wait(500);
+    }
+
+    async function f7(d, S) {
+      var L = d.L;
+      // 1. Map: one agent per source; the product tree grows from the fridge down to parts and libraries.
+      await d.clear();
+      d.step(0);
+      var th = d.think();
+      d.title(S.mapTitle, S.mapSub);
+      var m = await mapOf(d, S);
+      await m.read(0, S.map.sources[0].found); await m.part(0); await m.part(5);
+      await m.read(1, S.map.sources[1].found); await m.part(1); await m.part(2); await m.part(DISPLAY); await m.part(4);
+      await m.read(2, S.map.sources[2].found);
+      await m.read(3, S.map.sources[3].found);
+      m.flag(DISPLAY, 'warn', S.noAnswer);
+      th.done();
+      m.stats(S.map.stats);
+      await d.wait(3200);
+
+      // 2. Assess: the first risk assessment, drafted from the map and the documents, a source on every row. Lena signs version 1.0.
+      await d.clear();
+      d.step(1);
+      d.title(S.raTitle, S.raSub);
+      await d.draft(S.ra, 750);
+      await d.wait(2200);
+      await d.clear();
+      await sign(d, S, S.sign1);
+      d.order(S.v10);
+      await d.wait(2800);
+
+      // 3. Watch: nine weeks later. Builds, parts list, suppliers and vulnerability feeds; most changes are closed with a reason.
+      await d.clear(); d.light(false);
+      d.step(2);
+      await d.popup('amber', '▦', S.popup[0], S.popup[1]);
+      d.title(S.watchTitle, S.watchSub);
+      await d.rows(S.changes);
+      d.tag(S.watchSum, 'amber');
+      await d.wait(3000);
+
+      // 4. Update: what the new display touches; one question to the product manager; the documents follow; Lena signs version 1.1.
+      await d.clear();
+      d.step(3);
+      d.title(S.upTitle, S.upSub);
+      var m2 = await mapOf(d, S, true);
+      await d.wait(900);
+      changed(m2, S);
+      await d.wait(1500);
+      d.tag(S.touches, 'amber');
+      await d.wait(2800);
+      var t = await d.teams({ person: 'Markus L.', initials: 'ML', color: MARKUS, chatWith: L.chatWith, placeholder: L.typeHere });
+      await t.say(S.ask, S.askQ);
+      await t.type(S.answer);
+      await t.say(S.thanks);
+      await t.close();
+
+      await d.clear();
+      d.title(L.docsTitle, L.docsSub);
+      var p = await d.papers(S.docs);
+      await p.write(0, [S.pins[0]]);
+      await p.write(1, [S.pins[1]]);
+      await p.write(2, [S.pins[2]]);
+      d.pen(false); d.hidePointer();
+      await d.wait(1400);
+      await d.clear();
+      await sign(d, S, S.sign2);
+      await d.wait(1200);
+
+      // The end: always current, every decision on file. What a customer or an authority can ask for.
+      await d.clear(); d.light(false);
+      d.title(S.endTitle, S.endSub);
+      await d.timeline(S.history);
+      await d.wait(900);
+      d.order(S.result);
+      await d.wait(4200);
+    }
+
+    var OUTLOOK = CrisDemo.icons.outlook;
+    CrisDemo.page({
+      product: { name: 'F7 Connect', icon: CrisDemo.icons.fridge },
+      company: 'Your company',
+      person: { name: 'Lena H.', color: LENA },
+      cases: ['f7'],
+      dots: { f7: 'live' },
+      clickDemo: 'index.html',
+      text: {
+        en: { crumb2: 'Know what is inside, keep it current', h1a: 'Your product never stands still.', h1b: 'CoRA keeps its risk assessment current.',
+              lead: 'CoRA maps what is inside each product, from hardware parts down to software libraries, and drafts the first risk assessment. Then it watches every build, part and supplier, drafts each update and asks your team only what a machine can’t know. You sign.',
+              promises: ['Maps what is inside', 'Drafts the first assessment', 'Watches every change', 'Updates it, you sign'], product: 'Smart fridge with Wi-Fi and an app',
+              fine2: 'Sample company and data. The CRA asks for a risk assessment per product, kept up to date; it prescribes no tool.',
+              cases: { f7: { label: 'F7 Connect', badge: 'On the market · 40,000 a year', idle: 'F7 Connect · no risk assessment yet' } },
+              comment: 'Comment', sign: 'Sign', signed: 'Signed ✓',
+              chatWith: 'Chat with Markus L. · product manager', typeHere: 'Type a message',
+              docsTitle: 'The documents follow', docsSub: 'Drafted by CoRA, ready to sign' },
+        de: { crumb2: 'Wissen, was drinsteckt, und aktuell bleiben', h1a: 'Euer Produkt steht nie still.', h1b: 'CoRA hält seine Risikobewertung aktuell.',
+              lead: 'CoRA erfasst, was in jedem Produkt steckt, von den Bauteilen bis zu den Software-Bibliotheken, und entwirft die erste Risikobewertung. Dann beobachtet es jeden Build, jedes Bauteil und jeden Lieferanten, entwirft jedes Update und fragt euer Team nur, was eine Maschine nicht wissen kann. Ihr unterschreibt.',
+              promises: ['Erfasst, was drinsteckt', 'Entwirft die erste Bewertung', 'Beobachtet jede Änderung', 'Aktualisiert, ihr unterschreibt'], product: 'Smarter Kühlschrank mit WLAN und App',
+              fine2: 'Beispielfirma und Beispieldaten. Der CRA verlangt eine Risikobewertung je Produkt, aktuell gehalten; ein Werkzeug schreibt er nicht vor.',
+              cases: { f7: { label: 'F7 Connect', badge: 'Am Markt · 40.000 pro Jahr', idle: 'F7 Connect · noch keine Risikobewertung' } },
+              comment: 'Kommentieren', sign: 'Unterschreiben', signed: 'Unterschrieben ✓',
+              chatWith: 'Chat mit Markus L. · Produktmanager', typeHere: 'Nachricht eingeben',
+              docsTitle: 'Die Dokumente ziehen nach', docsSub: 'Von CoRA entworfen, bereit zur Unterschrift' }
+      },
+      data: {
+        en: { f7: {
+          mapTitle: 'What is inside the F7 Connect', mapSub: 'Read from what you already have · nothing to fill in',
+          map: {
+            sources: [{ icon: '&lt;/&gt;', label: 'Code', found: 'Firmware, app, cloud' }, { icon: '▦', label: 'Parts list', found: '9 parts with software' },
+                      { icon: '▤', label: 'Shared drive', found: 'Datasheets, manual, pen test' }, { icon: OUTLOOK, label: 'Supplier inbox', found: '5 suppliers' }],
+            root: { label: 'F7 Connect', sub: 'Smart fridge · 40,000 a year' },
+            parts: [{ label: 'Main controller', sub: 'Own firmware 3.1', kids: [['TinyKern 11.2'], ['LiteTLS 3.4.1'], ['OpenBoot-M 2.0'], ['+ 128 more']] },
+                    { label: 'Wi-Fi module WM-420', sub: 'Kestrel · firmware 4.2', kids: [['Wi-Fi stack'], ['Bluetooth stack']] },
+                    { label: 'Compressor drive CD-7', sub: 'Voltwerk · firmware 2.4', kids: [['Drive firmware']] },
+                    { label: 'Display DT-35', sub: 'Lumiq · firmware ?', kids: [['Touch firmware ?', 'warn']] },
+                    { label: 'Temperature sensor TS-1', sub: 'Sensora · no updates', kids: [['Sensor firmware']] },
+                    { label: 'Cloud and app', sub: 'Own code', kids: [['Nimbus SDK 2.19'], ['+ 6 more']] }],
+            stats: [['9', 'parts with software'], ['143', 'software components'], ['1', 'question to a supplier']]
+          },
+          noAnswer: 'Lumiq · asked, no answer yet',
+          raTitle: 'First risk assessment · F7 Connect', raSub: 'Every row linked to the parts it depends on',
+          ra: [['Remote temperature change over Wi-Fi', 'Medium · signed updates', 'Code + pen test'],
+               ['Service USB port', 'High · one password on all units', 'Petra S. in Teams'],
+               ['Shared office kitchens', 'Medium · shared office Wi-Fi', 'Markus L. in Teams'],
+               ['Wi-Fi module flaw WM-2026-07', 'Low · IPv6 not used', 'Supplier advisory'],
+               ['Display firmware', 'Open · supplier asked', 'Lumiq', 'open']],
+          sign1: { title: 'Ready to sign', sub: 'Risk assessment F7 Connect · version 1.0', bar: 'Lena H. reviews and signs' },
+          v10: { title: 'Risk assessment F7 Connect', id: 'v1.0', rows: [['Parts with software', '9'], ['Software components', '143'], ['Risks assessed', '24'], ['Questions to colleagues', '2, in Teams']],
+                 note: 'Signed by Lena H. · saved as the baseline of the product map' },
+          popup: ['Parts list changed', 'Display DT-35 → DT-40 · new supplier'],
+          watchTitle: 'Nine weeks later · 4 changes', watchSub: 'Each one checked against the product map',
+          changes: [['New build · LiteTLS 3.4.1 → 3.4.3', 'No impact: fixes a known flaw', 'green'],
+                    ['EU vulnerability database · 3 new entries', 'Not in the F7', 'grey'],
+                    ['Kestrel notice · WM-420 firmware 4.3', 'No new risk', 'green'],
+                    ['Parts list · display DT-35 → DT-40', 'Needs an update', 'amber']],
+          watchSum: '3 closed with a reason · 1 needs an update',
+          upTitle: 'What the new display changes', upSub: 'Display DT-40 from a new supplier',
+          dt40: ['Display DT-40', 'New supplier · firmware 1.2', 'Touch firmware 1.2', 'Bluetooth radio · new'],
+          touches: 'New radio: touches 3 rows of the risk assessment, the SBOM and the user manual',
+          ask: 'Purchasing switched the F7 display to the DT-40. Its datasheet lists a Bluetooth radio, which the F7 never had.',
+          askQ: 'Is Bluetooth used in the F7, or switched off?',
+          answer: 'Switched off. We don’t use it, and our firmware never turns it on.',
+          thanks: 'Thanks. I’m noting that it must stay off, and drafting the update for Lena to sign.',
+          docs: [{ name: 'Risk assessment', type: 'xlsx', pages: 'v1.1' }, { name: 'SBOM', type: 'json', pages: '144 comp.' }, { name: 'User manual', type: 'pdf', pages: '48 p.' }],
+          pins: [{ line: 5, tone: 'green', text: 'New row: Bluetooth radio, off · low' }, { line: 3, tone: 'green', text: 'Added: DT-40 firmware 1.2' },
+                 { line: 8, tone: 'amber', text: 'Draft: “Bluetooth stays off” · to sign', add: 1 }],
+          sign2: { title: 'Update ready · version 1.1', sub: 'Display DT-40 · 3 documents', bar: 'Lena H. reviews and signs' },
+          endTitle: 'F7 Connect · always current', endSub: 'Every change and decision on file',
+          history: [['v1.0', 'Week 1', 'First assessment · signed by Lena H.'], ['v1.0', 'Weeks 2–8', '3 changes checked · no impact'], ['v1.1', 'Week 9', 'Display DT-40 · Bluetooth off · signed', true]],
+          result: { title: 'Ready when a customer or an authority asks', id: 'F7 Connect v1.1',
+                    rows: [['Changes checked', '4, by CoRA'], ['From Lena H.', '2 signatures'], ['From Markus L.', '1 answer in Teams'], ['Next products', 'F5 Connect, F9 Connect']],
+                    note: 'Every decision on file, with date and reason' }
+        } },
+        de: { f7: {
+          mapTitle: 'Was im F7 Connect steckt', mapSub: 'Aus dem gelesen, was ihr schon habt · nichts auszufüllen',
+          map: {
+            sources: [{ icon: '&lt;/&gt;', label: 'Code', found: 'Firmware, App, Cloud' }, { icon: '▦', label: 'Stückliste', found: '9 Teile mit Software' },
+                      { icon: '▤', label: 'Laufwerk', found: 'Datenblätter, Handbuch, Pentest' }, { icon: OUTLOOK, label: 'Lieferanten-Postfach', found: '5 Lieferanten' }],
+            root: { label: 'F7 Connect', sub: 'Smarter Kühlschrank · 40.000 pro Jahr' },
+            parts: [{ label: 'Hauptsteuerung', sub: 'Eigene Firmware 3.1', kids: [['TinyKern 11.2'], ['LiteTLS 3.4.1'], ['OpenBoot-M 2.0'], ['+ 128 weitere']] },
+                    { label: 'WLAN-Modul WM-420', sub: 'Kestrel · Firmware 4.2', kids: [['WLAN-Stack'], ['Bluetooth-Stack']] },
+                    { label: 'Kompressorsteuerung CD-7', sub: 'Voltwerk · Firmware 2.4', kids: [['Antriebs-Firmware']] },
+                    { label: 'Display DT-35', sub: 'Lumiq · Firmware ?', kids: [['Touch-Firmware ?', 'warn']] },
+                    { label: 'Temperatursensor TS-1', sub: 'Sensora · keine Updates', kids: [['Sensor-Firmware']] },
+                    { label: 'Cloud und App', sub: 'Eigener Code', kids: [['Nimbus SDK 2.19'], ['+ 6 weitere']] }],
+            stats: [['9', 'Teile mit Software'], ['143', 'Software-Komponenten'], ['1', 'Frage an einen Lieferanten']]
+          },
+          noAnswer: 'Lumiq · gefragt, noch keine Antwort',
+          raTitle: 'Erste Risikobewertung · F7 Connect', raSub: 'Jede Zeile mit den Teilen verknüpft, an denen sie hängt',
+          ra: [['Temperatur per WLAN ändern', 'Mittel · signierte Updates', 'Code + Pentest'],
+               ['Service-USB-Port', 'Hoch · ein Passwort für alle Geräte', 'Petra S. in Teams'],
+               ['Gemeinschaftsküchen im Büro', 'Mittel · geteiltes Büro-WLAN', 'Markus L. in Teams'],
+               ['WLAN-Modul, Lücke WM-2026-07', 'Niedrig · IPv6 nicht genutzt', 'Lieferanten-Hinweis'],
+               ['Display-Firmware', 'Offen · Lieferant gefragt', 'Lumiq', 'open']],
+          sign1: { title: 'Bereit zur Unterschrift', sub: 'Risikobewertung F7 Connect · Version 1.0', bar: 'Lena H. prüft und unterschreibt' },
+          v10: { title: 'Risikobewertung F7 Connect', id: 'v1.0', rows: [['Teile mit Software', '9'], ['Software-Komponenten', '143'], ['Bewertete Risiken', '24'], ['Fragen an Kollegen', '2, in Teams']],
+                 note: 'Unterschrieben von Lena H. · gespeichert als Ausgangsstand der Produktkarte' },
+          popup: ['Stückliste geändert', 'Display DT-35 → DT-40 · neuer Lieferant'],
+          watchTitle: 'Neun Wochen später · 4 Änderungen', watchSub: 'Jede gegen die Produktkarte geprüft',
+          changes: [['Neuer Build · LiteTLS 3.4.1 → 3.4.3', 'Keine Auswirkung: schließt eine Lücke', 'green'],
+                    ['EU-Schwachstellendatenbank · 3 neue Einträge', 'Nicht im F7', 'grey'],
+                    ['Hinweis Kestrel · WM-420 Firmware 4.3', 'Kein neues Risiko', 'green'],
+                    ['Stückliste · Display DT-35 → DT-40', 'Braucht ein Update', 'amber']],
+          watchSum: '3 mit Begründung erledigt · 1 braucht ein Update',
+          upTitle: 'Was das neue Display ändert', upSub: 'Display DT-40 von einem neuen Lieferanten',
+          dt40: ['Display DT-40', 'Neuer Lieferant · Firmware 1.2', 'Touch-Firmware 1.2', 'Bluetooth-Funk · neu'],
+          touches: 'Neuer Funk: betrifft 3 Zeilen der Risikobewertung, die SBOM und das Handbuch',
+          ask: 'Der Einkauf hat das Display des F7 auf das DT-40 umgestellt. Laut Datenblatt hat es Bluetooth, das hatte der F7 bisher nicht.',
+          askQ: 'Wird Bluetooth im F7 genutzt, oder ist es aus?',
+          answer: 'Aus. Wir nutzen es nicht, und unsere Firmware schaltet es nie ein.',
+          thanks: 'Danke. Ich halte fest, dass es aus bleiben muss, und entwerfe das Update für Lenas Unterschrift.',
+          docs: [{ name: 'Risikobewertung', type: 'xlsx', pages: 'v1.1' }, { name: 'SBOM', type: 'json', pages: '144 Komp.' }, { name: 'Handbuch', type: 'pdf', pages: '48 S.' }],
+          pins: [{ line: 5, tone: 'green', text: 'Neue Zeile: Bluetooth-Funk, aus · niedrig' }, { line: 3, tone: 'green', text: 'Ergänzt: DT-40 Firmware 1.2' },
+                 { line: 8, tone: 'amber', text: 'Entwurf: „Bluetooth bleibt aus“ · zur Unterschrift', add: 1 }],
+          sign2: { title: 'Update bereit · Version 1.1', sub: 'Display DT-40 · 3 Dokumente', bar: 'Lena H. prüft und unterschreibt' },
+          endTitle: 'F7 Connect · immer aktuell', endSub: 'Jede Änderung und Entscheidung dokumentiert',
+          history: [['v1.0', 'Woche 1', 'Erste Bewertung · unterschrieben von Lena H.'], ['v1.0', 'Woche 2–8', '3 Änderungen geprüft · keine Auswirkung'], ['v1.1', 'Woche 9', 'Display DT-40 · Bluetooth aus · unterschrieben', true]],
+          result: { title: 'Bereit, wenn ein Kunde oder eine Behörde fragt', id: 'F7 Connect v1.1',
+                    rows: [['Geprüfte Änderungen', '4, von CoRA'], ['Von Lena H.', '2 Unterschriften'], ['Von Markus L.', '1 Antwort in Teams'], ['Nächste Produkte', 'F5 Connect, F9 Connect']],
+                    note: 'Jede Entscheidung dokumentiert, mit Datum und Begründung' }
+        } }
+      },
+      // Cover picture: the product map with the change on it: the new display and its Bluetooth radio, and what it touches.
+      poster: async function (d, S) {
+        d.title(S.upTitle, S.upSub);
+        var m = await mapOf(d, S, true);
+        changed(m, S);
+        d.tag(S.touches, 'amber');
+      },
+      play: { f7: f7 }
+    });
+  })();
+  </script>
+</body>
+</html>
